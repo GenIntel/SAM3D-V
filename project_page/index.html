@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAM 4D: Temporally Coherent Online Object Reconstruction</title><style>
+:root { --ink:#16181d; --soft:#5b6168; --line:#e2e4e8; --bg:#ffffff; --band:#f5f6f8;
+        --keep:#3f6fb5; --gen:#e07b2e; --seen:#2e8b57; --hidden:#c94a4a; --force:#7b4fb3;
+        --accent:#3f6fb5;
+        --sans:"Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.keep { color:var(--keep); } .gen { color:var(--gen); }
+.seen { color:var(--seen); } .hidden { color:var(--hidden); } .force { color:var(--force); }
+
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--sans); }
+main { max-width:1120px; margin:0 auto; padding:28px 18px 64px; }
+header { text-align:center; padding:34px 0 8px; }
+h1 { font-size:64px; line-height:1.05; letter-spacing:-.02em; margin:0 0 6px; font-weight:650; }
+.sub { font-size:21px; color:var(--soft); margin:0 auto 22px; }
+.tag { font-size:28px; line-height:1.25; font-weight:650; letter-spacing:-.01em; margin:0 auto 16px; max-width:none; }
+.tag span { display:block; }
+h2 { font-size:30px; line-height:1.2; letter-spacing:-.01em; margin:8px 0 10px; }
+.eyebrow { font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--accent);
+           margin:56px 0 0; padding-top:22px; border-top:1px solid var(--line); }
+h3 { font-size:16px; margin:26px 0 4px; }
+h3.part { font-size:20px; margin:38px 0 6px; }
+p { margin:6px 0 12px; max-width:860px; }
+header p { margin-left:auto; margin-right:auto; }
+.lead { color:var(--soft); }
+nav { margin:18px 0 26px; font-size:15px; }
+nav a { color:var(--accent); text-decoration:none; margin:0 9px; white-space:nowrap; }
+video, img.fig { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:6px;
+                 background:var(--band); }
+.item { margin:18px 0 30px; }
+.meta { color:var(--soft); font-size:14px; margin:6px 0 0; }
+.meta b { color:var(--ink); font-weight:600; }
+.note { background:var(--band); border-left:3px solid var(--accent); padding:10px 14px; margin:14px 0;
+        max-width:860px; font-size:15px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; margin:16px 0; }
+.stat { background:var(--band); border-radius:8px; padding:12px 16px; }
+.stat .lab { font-size:13px; color:var(--soft); }
+.stat .val { font-size:27px; font-weight:650; letter-spacing:-.01em; white-space:nowrap; }
+.stat .from, .stat .arrow { color:#9aa0a8; } .stat .arrow { margin:0 8px; font-weight:400; }
+.stat .to { color:var(--keep); } .stat .unit { font-size:14px; font-weight:500; color:var(--soft); margin-left:5px; }
+.stat .note { all:unset; display:block; font-size:12px; color:var(--soft); }
+.chips { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin:14px 0; }
+.chip { background:var(--band); border-radius:8px; padding:10px 14px; font-size:14px; border-left:4px solid var(--line); }
+.chip b { display:block; font-size:16px; }
+.chip.keep { border-left-color:var(--keep); } .chip.seen { border-left-color:var(--seen); } .chip.force { border-left-color:var(--force); }
+.chip.keep b { color:var(--keep); } .chip.seen b { color:var(--seen); } .chip.force b { color:var(--force); }
+.authors { font-size:19px; margin:0 auto 14px; } .authors span { white-space:nowrap; margin:0 9px; }
+.buttons { margin:4px 0 18px; }
+.buttons a { display:inline-block; background:var(--ink); color:#fff; text-decoration:none; font-weight:600; font-size:16px;
+             padding:9px 22px; border-radius:22px; margin:4px 6px; }
+.buttons a:hover { background:var(--accent); }
+pre { background:var(--band); border-radius:8px; padding:14px 16px; font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.cols3 { display:grid; grid-template-columns:720fr 40fr 468fr 40fr 468fr; font-size:14px; font-weight:600; color:var(--soft);
+         text-align:center; margin:14px 0 4px; }
+@media (max-width:560px) { h1 { font-size:44px; } .tag { font-size:22px; } .stat .val { white-space:normal; font-size:23px; }
+  .cols3 { font-size:11px; } nav a { display:inline-block; margin:3px 7px; } }
+</style></head>
+<body><main>
+<header>
+<h1>SAM 4D</h1>
+<p class="sub">Temporally Coherent Online Object Reconstruction</p>
+<p class="tag"><span class="keep">Keep what the video has seen.</span> <span class="gen">Generate only what it has not.</span></p>
+<p>SAM 4D turns the single-image generator SAM 3D into an online video model, with no fine-tuning and no input beyond what SAM 3D already takes.</p>
+<p class="authors"><span>Artur Jesslen</span> <span>Berke Ceylan</span> <span>León Begiristain</span> <span>Adam Kortylewski</span></p><div class="buttons"><a href="http://arxiv.org/abs/2612.12129">Paper</a><a href="https://github.com/GenIntel/SAM4D">Code</a></div>
+<nav><a href="#problem">The problem</a><a href="#idea">The idea</a><a href="#method">The method</a><a href="#results">Results</a><a href="#limits">Limits</a></nav>
+</header>
+<video controls playsinline preload="metadata" poster="videos/overview.jpg">
+<source src="videos/overview.mp4" type="video/mp4"></video>
+<p class="meta">The paper in five minutes. The captions carry the narration; there is no sound.</p>
+
+<div class="eyebrow" id="problem">The problem</div><h2>Frame by frame, every frame is a new object</h2>
+<p>SAM 3D returns a complete object from one image. Run frame by frame on a video, it returns a
+complete object in every frame, but nothing ties these objects together: each frame is an
+independent sample of the generator's prior. Below, a camera circles a teddy bear that hides a red
+gift box behind its back, and each reconstruction is drawn from behind. SAM 3D reconstructs the box
+only while it is in view, with a shape that changes from frame to frame, and drops it afterwards.
+SAM 4D keeps it.</p>
+<div class="cols3"><span>Input</span><span></span><span>SAM 3D, back view</span><span></span><span>SAM 4D, back view</span></div>
+<video controls loop muted playsinline preload="metadata" poster="videos/bear.jpg">
+<source src="videos/bear.mp4" type="video/mp4"></video>
+
+<div class="eyebrow" id="idea">The idea</div><h2>The generator already knows what it has seen</h2>
+<p>Existing extensions of single-image generators to video add estimators outside the generator:
+depth, cameras, multi-view reconstruction. We look inside instead, and find two things.</p>
+<p><b>SAM 3D knows what it has seen.</b> To complete an object from one view, it must tell the
+surfaces it observed from those it invented, and this is linearly decodable from its latent tokens
+during normal sampling, at no additional forward pass. Against the true visibility of scanned
+objects (area under the ROC curve): ray cast from SAM 3D's own pose 0.71, pseudo-labels (fit, then ray cast) 0.88, linear probe on SAM 3D's tokens 0.91.</p>
+<p><b>The pose follows the shape.</b> Pose tokens attend to shape tokens and never the reverse, so
+stabilising the shape is what stabilises the pose, and the pose itself never needs to be held.</p>
+<h3 class="part" id="vis">Visibility: the probe against a ray cast</h3>
+<p>For three scanned objects with ground-truth visibility, each frame shows the generated shape
+placed as the input shows the object and viewed from the camera turned by 35 degrees. Cells are
+coloured seen or hidden according to the ground truth, to a ray cast from SAM 3D's own pose, and to
+the probe at its threshold. The ray cast depends on the pose it is cast from and often marks
+observed surface as hidden; the probe reads visibility from the generator's own states and stays
+close to the ground truth over the whole video. The probe's predictions are held out: it was not
+trained on these objects.</p>
+<div class="item"><h3>Teapot</h3><video controls loop muted playsinline preload="metadata" poster="videos/vis_TeaPot_B00ESU7PFG_WhiteRoseFlowers_Lighting001_ring1.jpg"><source src="videos/vis_TeaPot_B00ESU7PFG_WhiteRoseFlowers_Lighting001_ring1.mp4" type="video/mp4"></video></div><div class="item"><h3>Birdhouse</h3><video controls loop muted playsinline preload="metadata" poster="videos/vis_BirdHouse_B0B8F27TFK_BrownRoofYellowWalls_Lighting001_ring1.jpg"><source src="videos/vis_BirdHouse_B0B8F27TFK_BrownRoofYellowWalls_Lighting001_ring1.mp4" type="video/mp4"></video></div><div class="item"><h3>Mallard</h3><video controls loop muted playsinline preload="metadata" poster="videos/vis_Mallard_B082D168CK_MintGreen_Lighting001_ring1.jpg"><source src="videos/vis_Mallard_B082D168CK_MintGreen_Lighting001_ring1.mp4" type="video/mp4"></video></div>
+
+<div class="eyebrow" id="method">The method</div><h2>Keep what was seen, generate the rest</h2>
+<p>SAM 4D follows one principle: what the video has already seen is kept, and only what is still
+unseen is generated. SAM 3D stays frozen; the only trained component is the visibility probe,
+trained once and offline.</p>
+<div class="chips"><div class="chip keep"><b>Warm start</b>Each frame begins from the previous frame's latent.</div>
+<div class="chip seen"><b>Evidence record</b>The probe's visibility, accumulated per voxel over the video.</div>
+<div class="chip force"><b>Partial forcing</b>Shape tokens the record marks as observed are held; all others are generated freely.</div></div>
+<img class="fig" src="figures/pipeline.png" alt="The SAM 4D pipeline">
+
+<div class="eyebrow" id="results">Results</div><h2>One object, consistent over the video</h2>
+<div class="stats"><div class="stat"><div class="lab">Shape agreement of consecutive frames</div><div class="val"><span class="from">0.49</span><span class="arrow">&rarr;</span><span class="to">0.99</span><span class="unit">IoU</span></div><div class="note">CO3D, 500 videos</div></div><div class="stat"><div class="lab">Texture consistency</div><div class="val"><span class="from">18.8</span><span class="arrow">&rarr;</span><span class="to">29.9</span><span class="unit">dB</span></div><div class="note">PSNR of consecutive meshes</div></div><div class="stat"><div class="lab">Canonical flips</div><div class="val"><span class="from">1.5</span><span class="arrow">&rarr;</span><span class="to">0.0</span><span class="unit">%</span></div><div class="note">of frames</div></div><div class="stat"><div class="lab">Rotation change between frames</div><div class="val"><span class="from">45.6</span><span class="arrow">&rarr;</span><span class="to">28.5</span><span class="unit">°</span></div><div class="note">camera motion removed</div></div><div class="stat"><div class="lab">Accuracy on scanned objects, F@1</div><div class="val"><span class="from">55.7 ± 11.6</span><span class="arrow">&rarr;</span><span class="to">67.2 ± 0.5</span><span class="unit">%</span></div><div class="note">mean ± variation within a video</div></div></div>
+<p class="meta">From SAM 3D applied per frame to SAM 4D. Consistency on 500 in-the-wild videos of CO3D,
+accuracy on the scanned objects of DTC.</p>
+<h3 class="part" id="read">How to read the videos</h3>
+<p>Each video shows the input frame and, for three methods, the mesh reconstructed at that frame.
+The meshes are drawn in the generator's canonical space from <b>one fixed viewpoint</b>, with the
+estimated pose removed. A consistent method therefore shows an object that stays still; any change
+of shape, any redrawn texture and any flip of the canonical orientation is visible as motion.</p>
+<p>The three methods take the same inputs and run the same frozen SAM 3D: SAM 3D applied frame by
+frame, the single-view prior of Lift4D (a warm start from the previous frame's latent), and SAM 4D.</p>
+<div class="note">Every frame of the video is shown. The first five frames are the burn-in of
+SAM 4D, during which it returns plain SAM 3D frames; the paper measures all methods on the frames
+after it. Videos play at a reduced frame rate.</div>
+
+<h3 class="part" id="co3d">In-the-wild videos (CO3D)</h3>
+<div class="item"><h3>Skateboard</h3><video controls loop muted playsinline preload="metadata" poster="videos/co3d_168_18273_33861.jpg"><source src="videos/co3d_168_18273_33861.mp4" type="video/mp4"></video><p class="meta">CO3D (in the wild). F@1 on the observed surface: SAM 3D <b>49.8</b>, Lift4D's prior <b>26.4</b>, SAM 4D <b>63.8</b>. Consecutive IoU: SAM 3D 0.52, SAM 4D 0.99.</p></div><div class="item"><h3>Laptop</h3><video controls loop muted playsinline preload="metadata" poster="videos/co3d_589_88243_175122.jpg"><source src="videos/co3d_589_88243_175122.mp4" type="video/mp4"></video><p class="meta">CO3D (in the wild). F@1 on the observed surface: SAM 3D <b>37.5</b>, Lift4D's prior <b>33.9</b>, SAM 4D <b>63.0</b>. Consecutive IoU: SAM 3D 0.45, SAM 4D 1.00.</p></div>
+<h3 class="part" id="dtc">Scanned objects (DTC)</h3>
+<div class="item"><h3>Orb</h3><video controls loop muted playsinline preload="metadata" poster="videos/dtc_Car_38330969_Toy_Lighting002_ring1.jpg"><source src="videos/dtc_Car_38330969_Toy_Lighting002_ring1.mp4" type="video/mp4"></video><p class="meta">DTC (scanned objects). F@1 on the whole surface: SAM 3D <b>47.7</b>, Lift4D's prior <b>30.8</b>, SAM 4D <b>57.0</b>. Consecutive IoU: SAM 3D 0.61, SAM 4D 0.99.</p></div><div class="item"><h3>Cup</h3><video controls loop muted playsinline preload="metadata" poster="videos/dtc_Cup_B0B3JKZW76_Brown_Lighting002_ring1.jpg"><source src="videos/dtc_Cup_B0B3JKZW76_Brown_Lighting002_ring1.mp4" type="video/mp4"></video><p class="meta">DTC (scanned objects). F@1 on the whole surface: SAM 3D <b>30.5</b>, Lift4D's prior <b>46.9</b>, SAM 4D <b>61.5</b>. Consecutive IoU: SAM 3D 0.52, SAM 4D 0.99.</p></div><div class="item"><h3>Mallard fake duck</h3><video controls loop muted playsinline preload="metadata" poster="videos/dtc_Mallard_B09LV16HD5_LightBrown2_Lighting002_ring1.jpg"><source src="videos/dtc_Mallard_B09LV16HD5_LightBrown2_Lighting002_ring1.mp4" type="video/mp4"></video><p class="meta">DTC (scanned objects). F@1 on the whole surface: SAM 3D <b>57.5</b>, Lift4D's prior <b>67.2</b>, SAM 4D <b>74.8</b>. Consecutive IoU: SAM 3D 0.57, SAM 4D 0.98.</p></div>
+<h3 class="part" id="pose">Pose over the video</h3>
+<p>Each plot shows, frame by frame, the side from which the camera views the object according to the
+estimated pose, expressed in the object's own frame. When a camera circles an object and the pose is
+steady, this traces a smooth arc. A pose jump, or a flip of the canonical orientation, shows as a
+leap across the plot. The path so far is drawn solid, the part still to come is faint, and the
+circle marks the current frame.</p>
+<p>SAM 4D never holds the pose: it steadies because the shape it depends on is steady. These videos
+are chosen cases; on average the pose of SAM 4D is on par with that of the warm start, as the paper
+reports, and the last video shows a case where it stays unstable.</p>
+<div class="item"><h3>Toy train (CO3D)</h3><video controls loop muted playsinline preload="metadata" poster="videos/pose_co3d_350_36677_68349.jpg"><source src="videos/pose_co3d_350_36677_68349.mp4" type="video/mp4"></video></div><div class="item"><h3>Teapot (DTC)</h3><video controls loop muted playsinline preload="metadata" poster="videos/pose_dtc_Teapot_B07QP5MFQ1_BlackCastIron_Lighting002_ring1.jpg"><source src="videos/pose_dtc_Teapot_B07QP5MFQ1_BlackCastIron_Lighting002_ring1.mp4" type="video/mp4"></video></div><div class="item"><h3>Keyboard (DTC)</h3><video controls loop muted playsinline preload="metadata" poster="videos/pose_dtc_Keyboard_B0CL8S2DW9_Pink_Lighting002_ring1.jpg"><source src="videos/pose_dtc_Keyboard_B0CL8S2DW9_Pink_Lighting002_ring1.mp4" type="video/mp4"></video></div><div class="item"><h3>Cup (DTC)</h3><video controls loop muted playsinline preload="metadata" poster="videos/pose_dtc_Cup_B0B3JKZW76_Brown_Lighting001_ring1.jpg"><source src="videos/pose_dtc_Cup_B0B3JKZW76_Brown_Lighting001_ring1.mp4" type="video/mp4"></video></div><div class="item"><h3>Ball (CO3D), a failure: a sphere has no preferred orientation</h3><video controls loop muted playsinline preload="metadata" poster="videos/pose_co3d_377_43528_86708.jpg"><source src="videos/pose_co3d_377_43528_86708.mp4" type="video/mp4"></video></div>
+<h3 class="part" id="unc">What the method knows it has not seen</h3>
+<p>SAM 4D keeps a record of what the video has observed, so every frame comes with two maps of
+uncertainty. <b>Shape uncertainty</b> colours each cell of the reconstructed shape by how unsure
+the record is about its occupancy: cells no frame has observed start uncertain and become certain
+as frames observe them and agree. <b>Texture uncertainty</b> does the same for appearance. Both
+shrink as the camera moves around the object, and what stays uncertain at the end is what the
+video never showed, such as the underside.</p>
+<div class="item"><h3>Orb</h3><video controls loop muted playsinline preload="metadata" poster="videos/unc_dtc_Car_38330969_Toy_Lighting002_ring1.jpg"><source src="videos/unc_dtc_Car_38330969_Toy_Lighting002_ring1.mp4" type="video/mp4"></video></div><div class="item"><h3>Mallard fake duck</h3><video controls loop muted playsinline preload="metadata" poster="videos/unc_dtc_Mallard_B09LV16HD5_LightBrown2_Lighting002_ring1.jpg"><source src="videos/unc_dtc_Mallard_B09LV16HD5_LightBrown2_Lighting002_ring1.mp4" type="video/mp4"></video></div><div class="item"><h3>Skateboard</h3><video controls loop muted playsinline preload="metadata" poster="videos/unc_co3d_168_18273_33861.jpg"><source src="videos/unc_co3d_168_18273_33861.mp4" type="video/mp4"></video></div><div class="item"><h3>Laptop</h3><video controls loop muted playsinline preload="metadata" poster="videos/unc_co3d_589_88243_175122.jpg"><source src="videos/unc_co3d_589_88243_175122.mp4" type="video/mp4"></video></div>
+
+<div class="eyebrow" id="limits">Limits</div><h2>What remains open</h2>
+<p>The method has two known failure modes, described in the paper: frames that SAM 3D reconstructs
+at another size or place are rejected and add no evidence, and the pose of near-symmetric objects
+keeps jumping although their shape is stable.</p>
+<div class="item"><h3>Broccoli</h3><video controls loop muted playsinline preload="metadata" poster="videos/co3d_402_52376_102532.jpg"><source src="videos/co3d_402_52376_102532.mp4" type="video/mp4"></video><p class="meta">CO3D (in the wild). F@1 on the observed surface: SAM 3D <b>17.3</b>, Lift4D's prior <b>31.2</b>, SAM 4D <b>20.5</b>. Consecutive IoU: SAM 3D 0.29, SAM 4D 1.00.</p><p class="meta">Most frames are rejected as degenerate: SAM 3D keeps changing the size and place of the object in its grid, so few frames add evidence and the object stays close to its start.</p></div><div class="item"><h3>Wineglass</h3><video controls loop muted playsinline preload="metadata" poster="videos/co3d_592_89336_179634.jpg"><source src="videos/co3d_592_89336_179634.mp4" type="video/mp4"></video><p class="meta">CO3D (in the wild). F@1 on the observed surface: SAM 3D <b>17.6</b>, Lift4D's prior <b>16.3</b>, SAM 4D <b>17.3</b>. Consecutive IoU: SAM 3D 0.48, SAM 4D 1.00.</p><p class="meta">A thin, transparent and rotationally symmetric object: the reconstruction is poor for every method, and the pose keeps jumping.</p></div>
+<div class="item"><h3>Placing the generated shape on the pointmap</h3><img class="fig" src="figures/alignment.png" alt="Placing the generated shape on the pointmap"><p class="meta">The cells of the generated shape (blue) on the masked pointmap, at SAM 3D&#x27;s own pose and after the fit by feature matching and ICP. The visibility labels are ray cast at the fitted pose (green: seen, red: hidden).</p></div>
+<div class="eyebrow" id="cite">Citation</div><h2>BibTeX</h2><pre>@article{jesslen2026sam4d,
+  title   = {SAM 4D: Temporally Coherent Online Object Reconstruction},
+  author  = {Jesslen, Artur and Ceylan, Berke and Begiristain, Le{\&#x27;o}n and Kortylewski, Adam},
+  journal = {arXiv preprint arXiv:2612.12129},
+  year    = {2026}
+}</pre>
+</main></body></html>
