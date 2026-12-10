@@ -1,0 +1,47 @@
+# Visibility capture task config.
+# Reads a per frame run that saved its latents and condition input, picks tokens per stage and
+# frame, and keeps what they cross attend at every block and flow time of the method's grid.
+# Writes one file per frame under <out_dir>/<run_id>/<category>/<sequence>/ and the record under
+# <dataset.root_dir>/eval/visibility_capture/
+#
+# usage:
+#   sam4d infer -c tasks/visibility_capture
+
+defaults:
+  - datasets/co3d
+  - methods/sam3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: visibility_capture
+      methods: [sam3d]
+
+tasks:
+  visibility_capture:
+    run: "" # per frame run with latents and condition input saved
+    sequence: "346_36113_66551" # sequence name
+    label_mode: balanced # random | balanced
+    label_run: "" # fitted labeling run of the same per frame run, read when balanced
+    tokens: 128 # tokens picked per stage and frame
+    features: sampling # capture: an extra pass per flow time over the saved latent | sampling: the normal run again, kept at sampling steps
+    picks_from: "" # capture run whose picks are reused, empty picks anew
+    dense: true # every occupied token instead of picks
+    # sampling steps kept, by index into the stage's 25 step schedule, every block
+    sampling:
+      stage1:
+        blocks: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        steps: [14, 16] # flow time 0.298 and 0.372
+      stage2:
+        blocks: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        steps: [1, 2] # flow time 0.04 and 0.08
+    out_dir: data/co3d_prep/eval/visibility_capture.arxiv
+
+# capture flow times
+methods:
+  sam3d:
+    attention_stage1:
+      times: [0.1, 0.3, 0.5, 0.7, 0.85, 0.95]
+    attention_stage2:
+      times: [0.1, 0.3, 0.5, 0.7, 0.85, 0.95]

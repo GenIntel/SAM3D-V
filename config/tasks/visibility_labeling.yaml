@@ -1,0 +1,58 @@
+# Visibility labeling task config.
+# Reads a per frame run that saved voxels, pointmaps and meshes, fits SAM3D's cells of every frame
+# onto the frame's masked MoGe pointmap by feature matching and ICP, labels them and their tokens as
+# seen, not seen or unknown, and flags the frames whose fit fails the sequence's VSD gate.
+# Writes the labels and the record under <dataset.root_dir>/eval/visibility_labeling/, a figure per
+# frame under outputs/visibility_labeling/<run_id>/<category>/<sequence>/
+#
+# usage:
+#   sam4d infer -c tasks/visibility_labeling
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1 --set tasks.visibility_labeling.noise.frame_stride=1
+
+defaults:
+  - datasets/co3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: visibility_labeling
+
+tasks:
+  visibility_labeling:
+    run: "20260912T200644Z" # per frame run with voxels, pointmaps and meshes saved
+    sequence: "346_36113_66551" # sequence name
+    ray_cast: fitted # pose the labels are cast from, fitted onto the pointmap or sam3d_pose
+    # reference surface the labels are cast against
+    #   moge: the pointmap the per frame run saved, scaled into the dataset by its depth
+    #   gt_depth: the dataset's own depth, already exact and in its own units
+    reference: moge
+    reference_stride: 1 # keeps every n-th row and column of a gt_depth surface
+    border_pixels: 2 # mask erosion in pointmap pixels, the band it leaves is unknown
+    noise:
+      # pooled: P(same surface) read off how much the frames disagree
+      # fixed: one Gaussian tolerance, for a reference surface that is already exact
+      kind: pooled
+      sigma_cells: 1.0 # tolerance of the fixed kind, in 64 cells
+      frame_stride: 4 # every n-th frame builds the noise model
+      points_per_frame: 300000 # other frames' points drawn against each frame, bounds the run time
+      bin_cells: 0.1 # distance histogram bin, in 64 cells
+      range_cells: 40 # distance histogram reach, in 64 cells, farther counts as the last bin
+    fit:
+      model: dinov2_vitl14_reg # DINOv2 weights for the matching
+      azimuth_step: 45 # degrees between mesh render views
+      elevations: [-15, 20, 50] # render view heights in degrees
+      confidence: 0.99 # RANSAC stop confidence
+      max_draws: 100000 # most RANSAC draws
+      seed: 0 # RANSAC seed, joined with the frame name
+      thin_cells: 0.5 # ICP point spacing in cells
+      iterations: 500 # most ICP steps
+      tolerance: 1.0e-5 # stop once a step moves scale, rotation in radians and shift less
+    figures: true # one figure per frame
+    room: 1.5 # view width over the grid, 1 fits it exactly
+    # viewpoints of the cell renders, the same as the viewers
+    views:
+      top front: [1, 0, 1]
+      below back: [-1, 0, -1]
+      corner: [1, 1, 0.5]
+    out_dir: outputs/visibility_labeling # figures under <out_dir>/<run_id>/<category>/<sequence>/

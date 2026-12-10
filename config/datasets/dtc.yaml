@@ -1,0 +1,60 @@
+# Digital Twin Catalog DSLR captures, every capture split into the rings of the capture rig.
+# A ring is 40 frames 9 degrees apart around a scanned object; ring 1 is the middle one.
+#
+# usage:
+#   sam4d preprocess -c datasets/dtc -m meta
+#   sam4d preprocess -c datasets/dtc
+
+dataset:
+  # raw DTC tree, written by the DTC downloaders and never modified after
+  raw_dir: data/dtc
+  # preprocessed root, everything below is built from raw_dir
+  root_dir: data/dtc_prep
+
+  subsets: [test]
+  # contact sheets come off the preprocessed tree, the raw tree ships no masks
+  sheet: prep
+
+  kinds:
+    sample: video_frame
+    sequence: sequence
+  mask_type: gt
+  depth_type: gt
+
+  # read by SequenceDataset only
+  clip_length: 8
+  clip_stride: 4
+  frame_sampling: window
+  # read by VideoFrameDataset only, ring frames are 9 degrees apart
+  frame_stride: 1
+
+preprocess:
+  meta:
+    stage: dtc_meta
+    # camera rings of the capture rig
+    rings: 3
+
+  rgb:
+    stage: dtc_rgb
+    mode: link
+    workers: 8
+
+  # pixels whose ray hits the scanned mesh, one sequence at a time, each cast on every core
+  mask:
+    stage: dtc_mask
+    variant: gt
+    workers: 1
+
+  # camera z of the scanned mesh, middle ring only, one sequence at a time
+  depth:
+    stage: dtc_depth
+    variant: gt
+    dtype: float16
+    rings: [1]
+    workers: 1
+
+  # sampled over the whole mesh surface, the hidden side included
+  point_cloud:
+    stage: dtc_point_cloud
+    points: 1000000
+    workers: 8

@@ -1,0 +1,53 @@
+# Warm start task config.
+# Runs the sam3d method on every frame of a CO3D sequence and starts each later frame's stage 1 from
+# the previous frame's latent, optionally flip fixed.
+# Writes the record and any enabled files under <dataset.root_dir>/eval/warm_start/
+#
+# usage:
+#   sam4d infer -c tasks/warm_start
+
+defaults:
+  - datasets/co3d
+  - methods/sam3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: warm_start
+      methods: [sam3d]
+
+tasks:
+  warm_start:
+    sequence: "346_36113_66551" # sequence name
+    # repaint: groups steered onto the previous latent until t0
+    # sdedit: groups blended into the start by weight, the flow run from t0
+    mode: sdedit # repaint or sdedit
+    flip_fix: true 
+    t0: 0.2 # time the sdedit flow starts, and where the repaint steering stops
+    weight: 0.2 # share of the previous latent in the sdedit start, repaint blends by t instead
+    groups: [6drotation_normalized, translation, scale] # groups carried, the pose
+    # groups: [shape] # the shape
+    # read if flip_fix is true
+    temporal_window: true # true to use strides
+    strides: [1, 2, 4, 8]
+
+    save:
+      # rotation, translation, scale and the estimated camera always recorded
+      voxels: true
+      pointmap: false
+      pointmap_colors: false # photo colours of the pointmap
+      splat: false
+      mesh: false
+      attention_stage1: false
+      attention_stage2: false
+      latent_stage1: false
+      latent_stage2: false
+      condition_input: false # the processed photos, masks and pointmaps the frame was read with
+
+dataset:
+  process_sequence: true # false to process only the frames listed in frames
+  # read if process_sequence is true
+  frame_stride: 1 # used to skip frames, 1 is default
+  # read if process_sequence is false
+  frames: [] # give selected names here

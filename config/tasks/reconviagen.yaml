@@ -1,0 +1,52 @@
+# ReconViaGen task config.
+# Reconstructs one object from frames of one sequence with ReconViaGen's own code, run in its own
+# env, and writes its textured mesh as a per frame frame.
+# Writes the record and the run's files under <dataset.root_dir>/eval/reconviagen/
+#
+# usage:
+#   sam4d infer -c tasks/reconviagen
+#   every frame: --set tasks.reconviagen.views=null
+#   ReconViaGen's own matting of the full photos: --set tasks.reconviagen.input=full
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
+
+defaults:
+  - datasets/co3d
+  - methods/sam3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: reconviagen
+
+tasks:
+  reconviagen:
+    sequence: "346_36113_66551" # sequence name
+    views: null # frames used, spread evenly, null for every frame
+    input: masked # each frame as SAM3D gets it, masked, or the full photo for its own matting
+    code: external/reconviagen # ReconViaGen main f672092
+    env: reconviagen # its conda env
+    # longest mesh edge, in cells, before colours are read off the texture: TRELLIS's mesh grid
+    color_edge: 0.25
+    # app_fine.py's generate_and_extract_glb arguments, its released defaults
+    app:
+      seed: 0
+      ss_guidance_strength: 7.5
+      ss_sampling_steps: 30
+      ss_guidance_rescale: 0.7
+      ss_rescale_t: 5.0
+      slat_guidance_strength: 7.5
+      slat_sampling_steps: 12
+      slat_guidance_rescale: 0.5
+      slat_rescale_t: 3.0
+      multiimage_algo: multidiffusion # unused by the VGGT pipeline
+      mesh_simplify: 0.95
+      texture_size: 1024
+      refine: "Yes" # camera estimation and rendering-aware velocity compensation
+      ss_refine: "No" # the sparse structure kept from the coarse pass
+      registration_num_frames: 20 # renders the cameras are estimated against
+      trellis_stage1_lr: 0.1
+      trellis_stage1_start_t: 0.5
+      trellis_stage2_lr: 0.1 # velocity compensation step
+      trellis_stage2_start_t: 0.5 # compensation from this time on
+      low_vram: true

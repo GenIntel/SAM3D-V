@@ -1,0 +1,22 @@
+# Visibility labelling over the scale-up set, one sequence per invocation.
+# run and sequence are set per invocation; the nulls here are only so the config resolves on its
+# own.
+# Figures are off, one per frame over the whole set is tens of thousands of renders that nothing in
+# the chain reads.
+#
+# usage:
+#   sam4d infer -c tasks/co3d_big_label --set 'tasks.visibility_labeling.run="<per frame run>"' --set 'tasks.visibility_labeling.sequence="<sequence>"'
+defaults:
+  - tasks/visibility_labeling
+  - datasets/co3d_big_set
+  - _self_
+
+tasks:
+  visibility_labeling:
+    run: null
+    sequence: null
+    figures: false
+
+dataset:
+  # the stride the per frame records were written at
+  frame_stride: 4

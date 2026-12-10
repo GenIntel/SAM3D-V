@@ -1,0 +1,31 @@
+# Visibility truth task config.
+# Reads a per frame run and its two labeling runs of one sequence with a scanned object, places
+# every frame's SAM3D cells on the scan's cloud by the shape alignment alone, labels the cells and
+# tokens seen or not seen from the scanned mesh and the true camera and mask, and scores both
+# labelings and their poses against it. Needs a dataset with scanned objects, DTC.
+# Writes the true labels and the record under <dataset.root_dir>/eval/visibility_truth/
+#
+# usage:
+#   sam4d infer -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set 'tasks.visibility_truth.run="<run>"' --set 'tasks.visibility_truth.sequence="<sequence>"' --set 'tasks.visibility_truth.labels.fitted="<run>"' --set 'tasks.visibility_truth.labels.sam3d_pose="<run>"'
+#   sam4d results visibility_truth -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep
+
+defaults:
+  - datasets/co3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: visibility_truth
+
+tasks:
+  visibility_truth:
+    run: null # per frame run the labelings were cast on
+    sequence: null # sequence name
+    labels:
+      fitted: null # labeling run cast from the fitted pose
+      sam3d_pose: null # labeling run cast from SAM3D's own pose
+    surface_cells: 2.0 # farthest a cell with a true label sits from the scan, in cells
+    distinct_degrees: 30.0 # rotation between two cube starts that counts as another placement
+    ambiguity_ratio: 1.2 # other placement's distance over the best's, ambiguous below
+    workers: 8 # frames placed at once

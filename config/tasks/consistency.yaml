@@ -1,0 +1,32 @@
+# Consistency measurement config.
+# Measures SAM3D per frame, the warm starts and sculpting on the
+# same frames of every per frame run, read from their records, no task to run.
+# Writes the tables, the per frame values and the figures under <dataset.root_dir>/eval/consistency/report/
+#
+# usage:
+#   sam4d results consistency -c tasks/consistency
+#   on CO3D the sculpting frames: --set dataset.frame_stride=4
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null
+#   pick runs: --set 'tasks.consistency.runs=[<per frame run>]' --set 'tasks.consistency.read_runs=[<run>, <run>]'
+
+defaults:
+  - datasets/co3d
+  - _self_
+
+tasks:
+  consistency:
+    runs: null # per frame run ids to measure, the latest of each sequence when null
+    read_runs: null # run ids the other rows read, the latest matching run when null
+    every: 4 # every n-th frame gives a candidate placement for a row's video
+    workers: 5 # processes measuring the frames
+    fit_workers: 12 # processes fitting the placements, lighter in memory
+    figures: true # each object's figures, false writes no png
+    mosaics: true # one figure per kind with every object, read if figures is true
+    cache: measure_cache # folder of each row's measured series, under the consistency task folder
+    # offline flip detector, the windows of the flip fix
+    temporal_window: true # true to use strides
+    strides: [1, 2, 4, 8]
+    border_pixels: 2 # mask erosion in pointmap pixels for the camera correction, as the labeling
+
+dataset:
+  frame_stride: 1 # every n-th frame of a per frame run is measured

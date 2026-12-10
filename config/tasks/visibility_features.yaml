@@ -1,0 +1,26 @@
+# Visibility features task config.
+# Reads visibility capture runs and writes every captured token's state, read and look at every
+# block and flow time of both stages, for the probes that train over many places at once.
+# Writes the arrays under <out_dir>/<run_id>/stage<stage>/ and the record under
+# <dataset.root_dir>/eval/visibility_features/
+#
+# usage:
+#   sam4d infer -c tasks/visibility_features
+
+defaults:
+  - datasets/co3d
+  - methods/sam3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: visibility_features
+      methods: [sam3d]
+
+tasks:
+  visibility_features:
+    captures: [] # visibility capture runs, one per sequence
+    dims: 512 # state and read projected to this many numbers, as in the visibility probe
+    readouts: [state] # readouts written, state alone skips the image tokens
+    out_dir: data/co3d_prep/eval/visibility_features.arxiv # arrays under <out_dir>/<run_id>/

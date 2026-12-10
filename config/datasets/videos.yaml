@@ -1,0 +1,42 @@
+# Own videos, split and masked by tools/mask_video.py, one sequence per video and masked object.
+# No cameras and no depth.
+#
+# usage:
+#   sam4d preprocess -c datasets/videos -m meta
+#   sam4d preprocess -c datasets/videos
+
+dataset:
+  # the masking tool's output, rgb/, mask/ and meta/ per video
+  raw_dir: data/videos_prep
+  # preprocessed root, the meta and payload trees beside the tool's output
+  root_dir: data/videos_prep
+
+  subsets: [test]
+  categories: null
+
+  kinds:
+    sample: video_frame
+    sequence: sequence
+  mask_type: sam3
+  depth_type: null
+
+  # read by SequenceDataset only
+  clip_length: 8
+  clip_stride: 4
+  frame_sampling: window
+  # read by VideoFrameDataset only
+  frame_stride: 1
+
+preprocess:
+  meta:
+    stage: video_meta
+
+  rgb:
+    stage: video_rgb
+    workers: 8
+
+  # SAM3's masks from tools/mask_video.py
+  mask:
+    stage: video_mask
+    variant: sam3
+    workers: 8

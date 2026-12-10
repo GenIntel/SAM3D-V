@@ -1,0 +1,52 @@
+# Per frame runner over SAM3D. 
+# Feeds the frames of one sequence to the model one after another and records what it reconstructs on each.
+# Used to run the sam3d method in src/methods/sam3d.py on every frame of a CO3D sequence, one after another.
+# Writes the record and any enabled files under <dataset.root_dir>/eval/per_frame_reconstruction/
+#
+# usage:
+#   sam4d infer -c tasks/sam3d_per_frame
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
+
+defaults:
+  - datasets/co3d
+  - methods/sam3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: per_frame_reconstruction
+      methods: [sam3d]
+
+tasks:
+  per_frame_reconstruction:
+    sequence: "346_36113_66551" # sequence name
+
+    # attention recording, the block and flow time
+    attention:
+      # keep full attention records for 12 frames (evenly spread over the sequence)
+      # it gives similar choice with full 202 frames, but is faster to run and record
+      full_frames: 12
+      # best block and flow time to read, which every frame's attention records
+      block: 11
+      time: 0.75
+
+    save:
+      # rotation, translation, scale and the estimated camera always go into the record.
+      voxels: true # the two sparse voxel coordinate lists, before and after the pipeline cleanup
+      pointmap: true # the depth conditioning MoGe produced
+      pointmap_colors: true # photo colours of the pointmap
+      splat: true # gaussian splat cloud
+      mesh: true # the surface, vertex coloured
+      attention_stage1: false # stage 1 cross attention
+      attention_stage2: false # stage 2 cross attention
+      latent_stage1: true # stage 1 latent, the shape tokens and the pose groups
+      latent_stage2: true # stage 2 latent, one row per voxel with its coords
+      condition_input: false # the processed photos, masks and pointmaps the frame was read with
+
+dataset:
+  process_sequence: true # true to process the whole sequence, false to process only the frames listed in frames
+  # read when process_sequence is true
+  frame_stride: 1 # used to skip frames, 1 is default
+  # read when process_sequence is false
+  frames: [] # give selected names here

@@ -1,0 +1,66 @@
+# Stream3D task config.
+# Streams the frames of one sequence in time order through Stream3D's own code on the SAM3D
+# weights, Depth Anything 3 giving the depth and intrinsics, and writes every chunk's object and
+# the last chunk's as the object, as a per frame frame.
+# Writes the record and the run's files under <dataset.root_dir>/eval/stream3d/
+#
+# usage:
+#   sam4d infer -c tasks/stream3d --set tasks.stream3d.sequence=<sequence>
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
+
+defaults:
+  - datasets/co3d
+  - methods/sam3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: stream3d
+
+tasks:
+  stream3d:
+    sequence: "346_36113_66551" # sequence name
+    code: external/stream3d # Stream3D's code
+    split: stream # folder of the stream Stream3D reads under the scene
+    chunk_size: 8 # frames per chunk, the released default
+    chunk_overlap: 2 # frames two chunks share, the released default
+    seed: 0 # run seed, the released script's default
+    # Stream3D's settings, the overrides of its running_stream3d.sh
+    overrides:
+      - camera_pose_source=da3
+      - streaming.topk=8 # frames each stage fuses
+      - streaming.stage2_selection.topk=8
+      - ++streaming.selection_strategy=va_div # frames picked by vote with a spread penalty
+      - ++streaming.selection_div_lambda=0.1
+      - pipeline.ss_weight_source=mass_relative # per token evidence, the paper's score
+      - pipeline.stage2_weighting.weight_source=mass_relative
+      - pipeline.ss_jam_kappa=8 # the score's beta
+      - pipeline.stage2_weighting.jam_kappa=8
+      - pipeline.ss_uniform_blend=0
+      - pipeline.stage2_weighting.uniform_blend=0
+      - pipeline.decode_formats=[gaussian,mesh]
+      - pipeline.with_texture_baking=false
+    # environment of the Stream3D run, as its script sets it
+    env:
+      HF_HUB_OFFLINE: "1"
+      HYDRA_FULL_ERROR: "1"
+      ATTN_BACKEND: sdpa
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+    da3_script: tools/stream3d_da3.py # DA3 over the stream in Stream3D's format
+    da3_code: submodules/Depth-Anything-3
+    da3_deps: external/da3_deps # DA3's packages
+    da3_model: depth-anything/DA3NESTED-GIANT-LARGE-1.1 # DA3-Streaming's weights
+    # sam4d results stream3d_consistency, every chunk's object on the consistency measures
+    consistency:
+      runs: null # Stream3D run ids to measure, the latest of each sequence when null
+      raw_runs: [] # per frame run ids of the measured videos, SAM3D's frames and pointmaps
+      ours_runs: [] # sculpting run ids on those per frame runs
+      every: 1 # every n-th chunk gives a candidate placement, every chunk with a few per video
+      workers: 5 # processes measuring the outputs
+      fit_workers: 8 # processes fitting the placements
+      cache: measure_cache_chunks # folder of each row's measured series, under the task folder
+      # offline flip detector, the consistency reporter's windows
+      temporal_window: true
+      strides: [1, 2, 4, 8]
+      border_pixels: 2 # mask erosion in pointmap pixels for the camera fix, as the consistency reporter

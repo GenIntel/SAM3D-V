@@ -1,0 +1,172 @@
+# CO3D v2, ten categories, the best sequences of each fetched out of the full archives.
+#
+# usage:
+#   sam4d download -c datasets/co3d
+#   sam4d preprocess -c datasets/co3d -m meta
+#   sam4d preprocess -c datasets/co3d
+
+dataset:
+  # raw CO3D tree, written by the download verb and never modified after
+  raw_dir: data/co3d
+  # preprocessed root, everything below is built from raw_dir
+  root_dir: data/co3d_prep
+
+  subsets: [train]
+  categories:
+    [
+      car,
+      bicycle,
+      chair,
+      laptop,
+      toytruck,
+      bottle,
+      teddybear,
+      backpack,
+      toyplane,
+      couch,
+    ]
+
+  # the sequences preprocess builds, quoted or yaml reads them as integers
+  sequences:
+    car:
+      - "167_18185_34809"
+      - "469_66189_130609"
+      - "590_88942_178029"
+      - "570_83075_163196"
+      - "431_60931_118621"
+    bicycle:
+      - "404_53650_104646"
+      - "465_66111_129781"
+      - "405_53978_105218"
+      - "426_59749_116208"
+      - "379_44443_88521"
+    chair:
+      - "598_92164_184493"
+      - "393_48353_95771"
+      - "62_4327_11547"
+      - "306_32183_60436"
+      - "442_63336_125218"
+    laptop:
+      - "555_79613_154369"
+      - "153_16984_32193"
+      - "385_45402_90783"
+      - "380_45092_90275"
+      - "373_41558_82973"
+    toytruck:
+      - "291_30914_59242"
+      - "346_36113_66551"
+      - "372_41242_82218"
+      - "152_16871_32354"
+      - "77_7873_15903"
+    bottle:
+      - "589_88296_175305"
+      - "612_97741_196475"
+      - "622_102080_204778"
+      - "618_100350_200826"
+      - "579_85957_170333"
+    teddybear:
+      - "387_46851_93196"
+      - "616_99430_199595"
+      - "444_63771_125901"
+      - "40_1824_5449"
+      - "394_48685_96387"
+    backpack:
+      - "218_23014_48532"
+      - "506_72977_141839"
+      - "601_92687_184987"
+      - "149_16587_32166"
+      - "375_42417_85048"
+    toyplane:
+      - "405_53880_105088"
+      - "190_20493_39384"
+      - "386_46219_92212"
+      - "616_99468_199773"
+      - "341_35560_65483"
+    couch:
+      - "193_20837_43348"
+      - "427_59830_115190"
+      - "437_62454_122677"
+      - "423_58829_113379"
+      - "133_15357_30726"
+
+  kinds:
+    sample: video_frame
+    sequence: sequence
+  mask_type: gt
+  depth_type: gt
+
+  # read by SequenceDataset only
+  clip_length: 8
+  clip_stride: 4
+  frame_sampling: window
+  # read by VideoFrameDataset only, CO3D views are near duplicates
+  frame_stride: 5
+
+  download:
+    repo: co3d
+    # sequences takes the best of each category out of the full archives,
+    # categories runs the upstream downloader over whole categories
+    mode: sequences
+    # how many sequences a category contributes, best viewpoint quality first
+    per_category: 30
+    # never picked
+    skip:
+      backpack: ["187_20213_38445"]
+      bicycle: ["62_4324_10701"]
+      car:
+        [
+          "439_62880_124254",
+          "471_66578_131054",
+          "417_57569_110786",
+          "570_83040_162794",
+          "106_12662_23043",
+          "557_80316_158966",
+          "570_83024_162635",
+        ]
+      chair: ["455_64283_126636", "372_41192_82129", "306_32181_60433"]
+      laptop: ["373_41593_83044"]
+      toytruck: ["152_16877_31680"]
+    # connections an archive is read over
+    workers: 16
+    # read in categories mode only
+    single_sequence_subset: false
+    n_download_workers: 4
+    n_extract_workers: 4
+    checksum_check: true
+    clear_archives_after_unpacking: true
+
+preprocess:
+  # sequences built at once, set per stage
+  # bootstraps meta/sequences from the two annotation archives
+  meta:
+    stage: co3d_meta
+    # subset per sequence, taken from the set list filenames
+    split_map: {dev: train, test: test}
+
+  rgb:
+    stage: rgb_video
+    mode: link
+    workers: 8
+
+  mask:
+    stage: mask_video
+    variant: gt
+    mode: link
+    workers: 8
+
+  # written as npy with the CO3D scale applied and invalid pixels zeroed
+  depth:
+    stage: depth_video
+    variant: gt
+    # what CO3D ships, float16 carried in a uint16 png
+    dtype: float16
+    workers: 8
+
+  point_cloud:
+    stage: co3d_point_cloud
+    workers: 8
+    # max keeps every point, a number decimates to it
+    max_points: max
+
+# The test subset holds the sequences CO3D redacts, blank depth and no cloud.
+# The depth and point_cloud stages produce nothing there.

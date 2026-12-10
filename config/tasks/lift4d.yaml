@@ -1,0 +1,79 @@
+# Lift4D task config.
+# Runs Lift4D's own code on one sequence as an in the wild video, causal SAM 3D per frame, the
+# deformable geometry fit and the appearance fit, and writes its canonical Gaussians as the object
+# and every frame's deformed Gaussians with its pose as a per frame run.
+# Writes the record and the run's files under <dataset.root_dir>/eval/lift4d/
+#
+# usage:
+#   sam4d infer -c tasks/lift4d
+#   sam4d results mv_sam3d -c tasks/mv_sam3d --set "tasks.mv_sam3d.report.baselines=[lift4d]"
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
+
+defaults:
+  - datasets/co3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: lift4d
+
+tasks:
+  lift4d:
+    sequence: "346_36113_66551" # sequence name
+    code: external/lift4d # Lift4D's code
+    env: lift4d # conda env Lift4D runs in
+    home: external/lift4d_home # holds CLIP's weights
+    offline: true # weights read from the caches only, no hub requests
+    mask_name: gt # mask suffix of the custom layout, the dataset's masks
+    # causal SAM 3D per frame, the README's custom video command
+    causal:
+      video_consistency: 0.2 # t0, the share of the previous frame's latent in the start
+      render_video: true # the side by side check video
+    # the deformable geometry fit, the README's step A for videos under 50 frames
+    geometry:
+      deform_type: node
+      iterations: 9999
+      save_checkpoints: true
+      optimize_canonical_color: true
+      opt_deform_rot: true
+      optimize_gs_xyz: true
+      lambda_rc: 1
+      lambda_chamfer: 1
+      disable_rendering_loss_iter: 1
+      reset_opacity_rc: true
+      densify_and_prune_rc: true
+      position_lr_max_steps: 10000
+      deform_lr_max_steps: 10000
+      opacity_reset_interval: 2000
+      smooth_transforms_window: 5
+      knn_batch_size: 512 # the README's lower memory KNN chunk, the same neighbours
+    # the appearance fit from the geometry checkpoint, the README's step B for videos under 50 frames
+    appearance:
+      deform_type: node_delta
+      load_checkpoint: 10000
+      iterations: 19999
+      save_checkpoints: true
+      optimize_canonical_color: true
+      opt_deform_rot: true
+      densify_and_prune: true
+      lambda_sds_rgb: 0.1
+      enable_lpips: true
+      optimize_per_frame_compose_transforms_app: true
+      compose_lr_reset: true
+      position_lr_init_app: 1.6e-4
+      position_lr_max_steps: 20000
+      deform_lr_max_steps: 13000
+      smooth_transforms_window: 5
+      knn_batch_size: 512 # the README's lower memory KNN chunk, the same neighbours
+    # writing the canonical Gaussians as cells and a vertex coloured mesh
+    samples: 2000000 # points sampled on the fused surface, the cells they fall in kept
+    opacity: 0.1 # Gaussian centres over this opacity give the reference centre cells
+    fuse:
+      views: 100 # depth and colour renders over a sphere about the cube
+      size: 512 # render side, pixels
+      fov: 40 # render field of view, degrees
+      distance: 2.0 # camera distance from the cube's middle, cube sides
+      voxel: 0.00390625 # fusion voxel, a quarter of a cell
+      trunc_voxels: 4 # signed distance truncation, voxels
+    carry_neighbours: 8 # Gaussians whose displacement carries a mesh vertex to a frame

@@ -1,0 +1,42 @@
+# V2M4 task config.
+# Runs V2M4's own code on one sequence as a video, a TRELLIS mesh per frame re-posed onto its frame
+# and registered to the first frame's topology, and writes the rest frame's mesh as the object and
+# every frame's registered mesh with its pose as a per frame run.
+# Writes the record and the run's files under <dataset.root_dir>/eval/v2m4/
+#
+# usage:
+#   sam4d infer -c tasks/v2m4
+#   sam4d results v2m4 -c tasks/v2m4
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
+
+defaults:
+  - datasets/co3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: v2m4
+
+tasks:
+  v2m4:
+    sequence: "346_36113_66551" # sequence name
+    code: external/v2m4 # V2M4's code
+    env: v2m4 # conda env V2M4 runs in
+    blender: external/blender-4.2.1-linux-x64
+    model: TRELLIS # V2M4's base 3D generator, the paper's
+    skip: 1 # V2M4's keyframe step, every frame generated, re-posed and registered
+    seed: 42 # V2M4's seed
+    offline: true # weights read from the Hugging Face cache only, no hub requests
+    # writing the method's mesh as cells and a vertex coloured mesh
+    surface_samples: 2000000 # points sampled on the surface, the cells they fall in kept
+    colour_edge: 0.004 # mean edge the mesh is subdivided to before its texture is sampled
+    colour_levels: 3 # most subdivision levels
+    # sam4d results v2m4, the object measured as the mv_sam3d reporter measures it
+    report:
+      runs: null # V2M4 run ids to report, every run when null
+      ours: null # sculpting run ids giving our final object, the latest of the sequence when null
+      cache: measure_cache # folder of each object's measured values, under the task folder
+      seeds: 4 # RANSAC seeds every object's placement is fitted under, the best ranked kept
+      workers: 5 # processes measuring the objects
+      fit_workers: 12 # processes fitting the placements, lighter in memory

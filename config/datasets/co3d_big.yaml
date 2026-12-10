@@ -1,0 +1,38 @@
+# CO3D v2 at scale, the 500 videos of the paper. raw_dir holds the unpacked full archives and
+# this root is filled straight from them.
+#
+# co3d_meta walks every category in raw_dir that ships annotations and honours neither
+# dataset.categories nor dataset.sequences when deciding what to walk, so both are nulled here.
+# Nulling sequences matters: datasets/co3d names a handful per category, and leaving it set caps
+# those categories at that handful.
+#
+# rgb, masks and point clouds are copied rather than linked, which keeps this root usable on its
+# own. Depth is converted either way.
+#
+# usage:
+#   sam4d preprocess -c datasets/co3d_big -m meta
+#   sam4d preprocess -c datasets/co3d_big_set --category car --category chair
+defaults:
+  - datasets/co3d
+  - _self_
+
+dataset:
+  raw_dir: data/co3d_full
+  root_dir: data/co3d_big
+  sequences: null
+  categories: null
+
+preprocess:
+  meta:
+    workers: 16
+  rgb:
+    mode: copy
+    workers: 32
+  mask:
+    mode: copy
+    workers: 32
+  depth:
+    workers: 32
+  point_cloud:
+    mode: copy
+    workers: 32

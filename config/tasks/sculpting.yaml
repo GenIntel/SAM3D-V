@@ -1,0 +1,125 @@
+# Sculpting task config.
+# Runs the sam3d method on every frame of a sequence in order, each frame started from the previous
+# output and built around the tokens the evidence record holds, carves the empty cells each frame
+# sees, and writes the sculpted object and its final mesh.
+# Writes the record and every frame's files under <dataset.root_dir>/eval/sculpting/, the object's
+# cells and final mesh under the sequence folder's object/, the report under eval/sculpting/report/
+#
+# usage:
+#   sam4d infer -c tasks/sculpting
+#   sam4d results sculpting -c tasks/sculpting
+#   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1 --set tasks.sculpting.seen.noise.frame_stride=1 --set tasks.sculpting.seen.probe.heads=data/dtc_prep/visibility_heads/use
+
+defaults:
+  - datasets/co3d
+  - methods/sam3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: sculpting
+      methods: [sam3d]
+
+tasks:
+  sculpting:
+    sequence: "346_36113_66551" # sequence name
+    raw_run: "20260912T200644Z" # per frame run of the reporters and the noise model
+    # start of every later frame, the warm start task's keys
+    mode: sdedit # every group blended into the start, the flow run from t0
+    t0: 0.2 # time the flow starts
+    weight: 0.2 # share of the previous latent in the start
+    groups: [shape, 6drotation_normalized, translation, scale, translation_scale] # groups carried
+    flip_fix: true # carry the flip fixed rotation
+    # read if flip_fix is true
+    temporal_window: true # true to use strides
+    strides: [1, 2, 4, 8]
+    # stage 1 pose velocity pulled toward the carried frame's pose latent, v - strength (x_t - x_prev)
+    guidance:
+      strength: 0.0 # pull per unit flow time, 0 off
+      groups: [6drotation_normalized, translation] # groups pulled
+    # first frames as SAM3D per frame, the most agreed one starts the rest
+    burn_in: 5 # frames of the burn-in, 0 off
+    # held tokens
+    hold:
+      t0: 1.0 # held over every step before this time
+      c_max: 0.5 # most conflict of a certain cell, 3 to 1 agreement
+      token_cells: 1 # certain cells that hold their token
+      # evidence: the record's certain tokens; random: as many tokens drawn among the frame's
+      # occupied ones in an order fixed over the video, the control of which tokens matter
+      # coin: every token of the grid with one chance in two, drawn again on every frame
+      select: evidence
+      seed: 0 # seed of the random order, read if select is random
+    release:
+      enabled: true # free a held token the model keeps disagreeing with
+      frames: 3 # frames of large residual that free a token, and frames it stays free
+    # per cell evidence
+    evidence:
+      prior: 1.0 # Beta prior strength, half on each count
+      cap: 8 # most observations a count keeps
+      decay: 0.8 # agreement counters' decay per frame, about five frames
+      e_min: 1 # observations a certain cell needs
+      o_min: 0.5 # occupancy a cell must pass
+    sculpt_views: 2 # observations a sculpt cell needs
+    # frame gate on the past accepted frames, a rejected frame updates nothing and is not carried
+    gate: agreement # agreement: cell IoU with the last accepted frame; vsd: fit against the pointmap, needs a ray cast; none
+    agreement_min: 0.5 # read if gate is agreement, least share of cells kept from the last accepted frame
+    # stage 2 hold on the previous frame's features
+    texture:
+      hold: both # certain: the record's certain cells every step; gate: tau_max (1 - p) c per cell;
+      # both: certain cells to the end, the others gated; none
+      # read if hold is gate or both, which need seen.source probe
+      tau_max: 1.0 # longest hold, in flow time
+      full_looks: 2 # seen frames for full texture certainty
+    # seen part, the visibility labeling's keys
+    seen:
+      source: probe # seen cells from the visibility probe (probe) or the labels' ray cast (fit)
+      ray_cast: probe # carving: empty cells of the probe's seen units (probe), a cast from the fitted pose (fitted) or from SAM3D's own pose (sam3d_pose), none
+      # read if source is probe
+      probe:
+        heads: data/co3d_prep/visibility_heads/use # folder of stage1_<kind>.pt and stage2_<kind>.pt
+        kind: context # head kind of both stages
+        stage: 2 # head giving the seen cells, 1 per 16 token, 2 per 32 cell
+        threshold: 0.3 # visibility a unit needs to count as seen
+      reference: moge # surface the labels are cast against, the pointmap (moge) or the dataset's depth (gt_depth)
+      reference_stride: 1 # keeps every n-th row and column of a gt_depth surface
+      border_pixels: 2 # mask erosion in pointmap pixels, the band it leaves is unknown
+      # noise model over raw_run, read with source fit, ray_cast fitted or gate vsd
+      noise:
+        frame_stride: 4 # every n-th recorded frame builds the noise model
+        points_per_frame: 300000 # other frames' points drawn against each frame
+        bin_cells: 0.1 # distance histogram bin, in 64 cells
+        range_cells: 40 # distance histogram reach, in 64 cells
+      fit:
+        model: dinov2_vitl14_reg # DINOv2 weights for the matching
+        azimuth_step: 45 # degrees between mesh render views
+        elevations: [-15, 20, 50] # render view heights in degrees
+        confidence: 0.99 # RANSAC stop confidence
+        max_draws: 100000 # most RANSAC draws
+        seed: 0 # RANSAC seed, joined with the frame name
+        thin_cells: 0.5 # ICP point spacing in cells
+        iterations: 500 # most ICP steps
+        tolerance: 1.0e-5 # stop once a step moves scale, rotation in radians and shift less
+    save:
+      # rotation, translation, scale and the estimated camera always recorded
+      voxels: true # read by the record and the carving
+      pointmap: true # read by the offline options
+      pointmap_colors: false # photo colours of the pointmap
+      splat: false
+      mesh: true # read by the final mesh
+      attention_stage1: false
+      attention_stage2: false
+      latent_stage1: false
+      latent_stage2: false
+      condition_input: false
+    report:
+      cache: measure_cache # folder of each row's measured series, under the task folder
+      workers: 5 # processes measuring the frames
+      fit_workers: 12 # processes fitting the placements, lighter in memory
+      mosaics: true # one figure per kind with every object, false for many objects
+      every: 4 # every n-th frame gives a candidate placement for a row's video
+      runs: null # run ids to measure, the latest of each sequence when null
+
+dataset:
+  process_sequence: true # every frame of the sequence in order
+  frame_stride: 1 # used to skip frames, 1 is default

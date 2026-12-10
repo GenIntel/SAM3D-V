@@ -1,0 +1,12 @@
+[submodule "submodules/sam-3d-objects"]
+	path = submodules/sam-3d-objects
+	url = https://github.com/facebookresearch/sam-3d-objects.git
+[submodule "submodules/sam3"]
+	path = submodules/sam3
+	url = https://github.com/facebookresearch/sam3.git
+[submodule "submodules/mv-sam3d"]
+	path = submodules/mv-sam3d
+	url = https://github.com/devinli123/MV-SAM3D.git
+[submodule "submodules/Depth-Anything-3"]
+	path = submodules/Depth-Anything-3
+	url = https://github.com/ByteDance-Seed/Depth-Anything-3.git

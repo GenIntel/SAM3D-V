@@ -1,0 +1,35 @@
+# SAM3D method configuration.
+# Used by the sam3d method in src/methods/sam3d.py. Keys under overrides are merged onto the
+# pipeline config the checkpoints ship, so an upstream setting is changed here, never in the
+# submodule.
+#
+# usage:
+#   a run config composes this through its defaults list
+#     defaults:
+#       - methods/sam3d
+
+methods:
+  sam3d:
+    # the checkpoint config that names the pipeline and its weights
+    pipeline: submodules/sam-3d-objects/checkpoints/hf/pipeline.yaml
+    # merged onto the pipeline config before the pipeline is built
+    overrides:
+      device: cuda
+      rendering_engine: pytorch3d
+      compile_model: false
+    # arguments the pipeline run call gets
+    run:
+      seed: 42
+      stage1_only: false
+      with_mesh_postprocess: false
+      with_texture_baking: false
+      with_layout_postprocess: false
+      use_vertex_color: true
+    # the stage 1 cross attention to keep, shape and pose queries, remove the block to skip it
+    attention_stage1:
+      blocks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+      times: [0.5, 0.75, 0.9]
+    # the stage 2 cross attention to keep, remove the block to skip it
+    attention_stage2:
+      blocks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+      times: [0.5, 0.75, 0.9]

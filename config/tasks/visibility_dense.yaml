@@ -1,0 +1,66 @@
+# Dense visibility probe task config.
+# Reads a visibility features run over dense sampling captures and trains, per stage, the heads of
+# the ladder on the chosen groups: linear and MLP per token, a transformer over a frame's tokens,
+# and for stage 2 the transformer with every cell given its parent stage 1 token.
+# Writes the record under <dataset.root_dir>/eval/visibility_dense/ and a figure and the test
+# logits under <out_dir>/<run_id>/
+#
+# usage:
+#   sam4d infer -c tasks/visibility_dense
+
+defaults:
+  - datasets/co3d
+  - _self_
+
+inference:
+  subset: train
+  tasks:
+    - name: visibility_dense
+
+tasks:
+  visibility_dense:
+    features: "" # visibility features run over dense sampling captures
+    variant: fitted # labels trained and scored on, fitted | sam3d_pose
+    # chosen groups per stage, [block, flow time, readout], on the features grid
+    groups:
+      stage1: [[5, 0.298, state], [5, 0.372, state], [6, 0.298, state], [6, 0.372, state]]
+      stage2: [[5, 0.04, state], [5, 0.08, state], [7, 0.04, state], [7, 0.08, state],
+               [11, 0.04, state], [11, 0.08, state]]
+    heads: [linear, context] # the first is the baseline of the paired differences
+    parent_head: context # stage 1 head whose score and features every stage 2 cell receives
+    # test sequences per fold, one per class; fold 0 holds the originally recorded sequences
+    folds:
+      - ["506_72977_141839", "379_44443_88521", "589_88296_175305", "167_18185_34809",
+         "393_48353_95771", "437_62454_122677", "380_45092_90275", "616_99430_199595",
+         "616_99468_199773", "346_36113_66551"]
+      - ["375_42417_85048", "404_53650_104646", "612_97741_196475", "469_66189_130609",
+         "306_32183_60436", "423_58829_113379", "373_41558_82973", "387_46851_93196",
+         "190_20493_39384", "152_16871_32354"]
+      - ["601_92687_184987", "465_66111_129781", "622_102080_204778", "590_88942_178029",
+         "598_92164_184493", "427_59830_115190", "385_45402_90783", "444_63771_125901",
+         "405_53880_105088", "291_30914_59242"]
+    fold: 0
+    # naming sequences here overrides the fold split: they validate, every other sequence trains
+    # and nothing is held out to score on, which is how the head meant for use is trained
+    validation_sequences: []
+    validation: true # half the classes validate on the sequence the next fold tests
+    draws: 1000 # bootstrap draws over test sequences, 0 skips the spreads
+    save: false # write every trained head for the online visibility head
+    seed: 0
+    strength: 0.1 # L2 penalty of the position control
+    head:
+      position: true # grid position encoding as input of every head
+      hidden: 256 # MLP and transformer width
+      layers: 2 # MLP hidden layers
+      depth: 4 # transformer layers
+      heads: 8 # transformer attention heads
+      dropout: 0.1
+      epochs: 30 # the epoch with the lowest validation loss is kept
+      frames_per_batch: 8
+      lr: 3.0e-4
+      weight_decay: 1.0e-2
+    control:
+      hidden: 64 # position and own pose MLP width
+      steps: 2000 # full batch steps, the lowest validation loss kept
+      lr: 1.0e-3
+    out_dir: outputs/visibility_dense # figure and test logits under <out_dir>/<run_id>/

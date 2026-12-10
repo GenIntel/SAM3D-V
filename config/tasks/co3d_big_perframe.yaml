@@ -1,0 +1,33 @@
+# SAM3D per frame over the whole scale-up sequence set, the record every later stage reads.
+# Sharded by category across GPU jobs, each job writing its own record.
+# Splats are off, nothing in the labelling or sculpting chain reads them and they are most of the
+# per frame bytes. Attention is off.
+#
+# usage:
+#   sam4d infer -c tasks/co3d_big_perframe --set dataset.categories=[car,chair]
+defaults:
+  - tasks/sam3d_per_frame
+  - datasets/co3d_big_set
+  - _self_
+
+tasks:
+  per_frame_reconstruction:
+    # every sequence the dataset holds, not one named sequence
+    sequence: null
+    attention:
+      full_frames: 0
+    save:
+      voxels: true
+      pointmap: true
+      pointmap_colors: true # photo colours of the pointmap
+      splat: false
+      mesh: true
+      attention_stage1: false
+      attention_stage2: false
+      latent_stage1: true
+      latent_stage2: true
+      condition_input: false
+
+dataset:
+  # every 4th frame, about 7 degrees a step, as the existing CO3D runs used
+  frame_stride: 4
