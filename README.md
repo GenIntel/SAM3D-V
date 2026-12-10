@@ -8,10 +8,6 @@ Official implementation of "SAM 4D: Temporally Coherent Online Object Reconstruc
 
 Artur Jesslen, Berke Ceylan, León Begiristain, Adam Kortylewski
 
-![A camera circles a teddy bear that hides a red gift box behind its back. SAM 3D drops the box once it is out of view, SAM 4D keeps it.](project_page/videos/bear.jpg)
-
-*Input, SAM 3D and SAM 4D, both reconstructions seen from behind.*
-
 **Keep what the video has seen. Generate only what it has not.**
 
 SAM 4D turns the single-image generator SAM 3D into an online video model, with no fine-tuning and
