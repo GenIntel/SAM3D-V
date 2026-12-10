@@ -77,7 +77,7 @@ tasks:
       ray_cast: probe # carving: empty cells of the probe's seen units (probe), a cast from the fitted pose (fitted) or from SAM3D's own pose (sam3d_pose), none
       # read if source is probe
       probe:
-        heads: data/co3d_prep/visibility_heads/use # folder of stage1_<kind>.pt and stage2_<kind>.pt
+        heads: weights/visibility_probe # folder of stage1_<kind>.pt and stage2_<kind>.pt
         kind: context # head kind of both stages
         stage: 2 # head giving the seen cells, 1 per 16 token, 2 per 32 cell
         threshold: 0.3 # visibility a unit needs to count as seen

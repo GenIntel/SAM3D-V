@@ -67,16 +67,21 @@ The configs hold the places the paper reads: stage 1 blocks 5 and 6 at steps 14 
 blocks 5, 7 and 11 at steps 1 and 2. `visibility_dense` trains the linear and the transformer
 (`context`) head per stage and, with `save`, writes `stage1_context.pt` and `stage2_context.pt`
 under `outputs/visibility_dense/<run_id>/`, the heads SAM 4D reads
-([docs](docs/core/visibility_dense.md)). `scripts/probe_table.py` scores the heads of both
+([docs](docs/core/visibility_dense.md)). The heads used in the paper are released under
+[weights/visibility_probe](weights/visibility_probe/README.md) and are the default, so this step
+can be skipped. `scripts/probe_table.py` scores the heads of both
 datasets against the pseudo labels and the true visibility, the paper's probe table.
 
 ## 4. SAM 4D and the consistency tables
 
 ```bash
-HEADS=outputs/visibility_dense/<run_id> scripts/run_scaleup.sh co3d <sequence>
-HEADS=outputs/visibility_dense/<run_id> scripts/run_scaleup.sh dtc <sequence>
+scripts/run_scaleup.sh co3d <sequence>
+scripts/run_scaleup.sh dtc <sequence>
 scripts/run_scaleup.sh co3d --tables
 ```
+
+`HEADS=outputs/visibility_dense/<run_id>` in front of the command uses other heads than the
+released ones.
 
 Per video this runs SAM 3D per frame, the warm starts (pose only and shape only for the analysis
 of what must be carried across frames, the full warm start as Lift4D's single view prior) and
@@ -90,7 +95,7 @@ SAM 4D alone on one video:
 
 ```bash
 sam4d infer -c tasks/sculpting --set 'tasks.sculpting.sequence="<sequence>"' \
-    --set 'tasks.sculpting.raw_run="<per frame run>"' --set tasks.sculpting.seen.probe.heads=<heads folder>
+    --set 'tasks.sculpting.raw_run="<per frame run>"'
 ```
 
 ## 5. Accuracy and the other methods

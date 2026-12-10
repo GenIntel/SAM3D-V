@@ -8,10 +8,11 @@
 # Writes one log per step under logs/scaleup/<dataset>/<sequence>/ and the sequence's five run ids
 # to logs/scaleup/<dataset>/<sequence>.runs. A finished step leaves <log>.done beside its log and is
 # kept when the command runs again, so an interrupted sequence continues at the step it stopped in.
-# HEADS names the folder of the trained visibility heads, a visibility_dense run with save: true.
+# HEADS names the folder of the visibility heads, the released ones under weights/visibility_probe
+# unless set, or a visibility_dense run with save: true.
 #
 # usage:
-#   HEADS=outputs/visibility_dense/<run> scripts/run_scaleup.sh co3d 373_41681_83189
+#   scripts/run_scaleup.sh co3d 373_41681_83189
 #   HEADS=outputs/visibility_dense/<run> scripts/run_scaleup.sh dtc TeaPot_B00ESU7PFG_WhiteRoseFlowers_Lighting001_ring1
 #   scripts/run_scaleup.sh co3d --tables
 
@@ -101,7 +102,7 @@ if [ "$SEQUENCE" = "--tables" ]; then
 fi
 
 # catch a missing input before the gpu
-HEADS=${HEADS:?folder of the visibility heads}
+HEADS=${HEADS:-weights/visibility_probe}
 for stage in 1 2; do
     if [ ! -f "$HEADS/stage${stage}_context.pt" ]; then
         echo "no $HEADS/stage${stage}_context.pt, set HEADS to the heads folder" >&2
