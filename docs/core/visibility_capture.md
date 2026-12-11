@@ -21,7 +21,7 @@ The noise of the pass and the pick both come from `methods.sam3d.run.seed`. In t
 - `config/tasks/visibility_capture.yaml`: `run` and `sequence` name the per frame run, which must have saved latents and `condition_input`. `label_mode` is `random` or `balanced`, `label_run` the labeling run read when balanced, `tokens` the picks per stage and frame. The blocks and times come from `methods.sam3d.attention_stage1` and `attention_stage2`, every block at the times set in the task config. `features` picks the pass, `sampling.stage1` and `sampling.stage2` the blocks and step indices of the sampling pass, `picks_from` and `dense` the tokens.
 
 ```
-sam4d infer -c tasks/visibility_capture --set 'tasks.visibility_capture.run="<run>"' --set 'tasks.visibility_capture.label_run="<labeling run>"'
+sam3dv infer -c tasks/visibility_capture --set 'tasks.visibility_capture.run="<run>"' --set 'tasks.visibility_capture.label_run="<labeling run>"'
 ```
 
 ## Output

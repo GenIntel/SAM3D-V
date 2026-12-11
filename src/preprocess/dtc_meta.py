@@ -7,7 +7,7 @@ turntable axis the cameras turn around, and a camera whose pose leaves its ring'
 dropped and named in the record. Cameras are converted into the CO3D camera record, so every later
 stage and task reads them as it reads CO3D. The category is the scanned object's own.
 
-    sam4d preprocess -c datasets/dtc -m meta
+    sam3dv preprocess -c datasets/dtc -m meta
 """
 
 from pathlib import Path

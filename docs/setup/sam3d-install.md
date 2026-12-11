@@ -46,13 +46,13 @@ The code expects the weights at `checkpoints/hf/pipeline.yaml` (relative to the 
 Create conda environment if you don't have one yet:
 
 ```bash
-conda env create -f submodules/sam-3d-objects/environments/default.yml -n sam4d
+conda env create -f submodules/sam-3d-objects/environments/default.yml -n sam3dv
 ```
 
 Then install SAM3D into it, run inside `submodules/sam-3d-objects/`:
 
 ```bash
-conda activate sam4d
+conda activate sam3dv
 
 # pytorch and cuda dependencies
 export PIP_EXTRA_INDEX_URL="https://pypi.ngc.nvidia.com https://download.pytorch.org/whl/cu121"

@@ -9,7 +9,7 @@ Rows go by category and sequence.
 Writes visibility_labeling.csv and visibility_labeling.md under
 <dataset.root_dir>/eval/visibility_labeling/report/
 
-    sam4d results visibility_labeling -c tasks/visibility_labeling
+    sam3dv results visibility_labeling -c tasks/visibility_labeling
 """
 
 import csv

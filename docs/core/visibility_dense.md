@@ -21,7 +21,7 @@ The visibility selection finds the few places, a block at a flow time and a read
 - `config/tasks/visibility_dense.yaml`: `save` writes every trained head for the online visibility head, `features` the features run, `groups` the chosen groups per stage, `heads` the ladder, `parent_head`, `folds`, `fold` and `validation` the split, `head` the head sizes and training, `control` the pose control.
 
 ```
-sam4d infer -c tasks/visibility_dense --set 'tasks.visibility_dense.features="<run>"'
+sam3dv infer -c tasks/visibility_dense --set 'tasks.visibility_dense.features="<run>"'
 ```
 
 ## Output

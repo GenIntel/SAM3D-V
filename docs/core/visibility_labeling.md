@@ -36,7 +36,7 @@ The method has 7 steps:
 - The fitted labeling runs on the GPU: DINOv2 and the mesh renders take about 1.4 GB per labeling. DINOv2 loads from the torch hub cache (`facebookresearch_dinov2_main`).
 
 ```
-sam4d infer -c tasks/visibility_labeling
+sam3dv infer -c tasks/visibility_labeling
 ```
 
 ## Output

@@ -1,6 +1,6 @@
 # SAM3 Installation
 
-SAM3 runs in its own `sam3` env, apart from `sam4d`, and is used by `tools/mask_video.py`.
+SAM3 runs in its own `sam3` env, apart from `sam3dv`, and is used by `tools/mask_video.py`.
 
 ## 1. Request checkpoint access
 

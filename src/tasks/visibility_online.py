@@ -6,7 +6,7 @@ places, and after the run scores every occupied stage 1 token and every stage 2 
 it over the frames of one recorded sequence, times every frame with and without the head, scores
 the predictions against the fitted labels, and compares them with the dense run's offline scores.
 
-    sam4d infer -c tasks/visibility_online
+    sam3dv infer -c tasks/visibility_online
 """
 
 import json

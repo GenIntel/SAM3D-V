@@ -19,7 +19,7 @@ Everything lands under <dataset.root_dir>/eval/reconviagen/
     <run_id>/<sequence>/reconviagen/           ReconViaGen's outputs, its sparse structure, cameras
     <run_id>/<sequence>/object/                the object's cells and mesh, as a per frame frame
 
-    sam4d infer -c tasks/reconviagen
+    sam3dv infer -c tasks/reconviagen
 """
 
 import json

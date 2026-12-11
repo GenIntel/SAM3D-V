@@ -2,8 +2,8 @@
 # A ring is 40 frames 9 degrees apart around a scanned object; ring 1 is the middle one.
 #
 # usage:
-#   sam4d preprocess -c datasets/dtc -m meta
-#   sam4d preprocess -c datasets/dtc
+#   sam3dv preprocess -c datasets/dtc -m meta
+#   sam3dv preprocess -c datasets/dtc
 
 dataset:
   # raw DTC tree, written by the DTC downloaders and never modified after

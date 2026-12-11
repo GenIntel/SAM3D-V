@@ -22,8 +22,8 @@ The method has 5 steps per frame:
 - The task runs on the CPU.
 
 ```
-sam4d infer -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set 'tasks.visibility_truth.run="<run>"' --set 'tasks.visibility_truth.sequence="<sequence>"' --set 'tasks.visibility_truth.labels.fitted="<run>"' --set 'tasks.visibility_truth.labels.sam3d_pose="<run>"'
-sam4d results visibility_truth -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep
+sam3dv infer -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set 'tasks.visibility_truth.run="<run>"' --set 'tasks.visibility_truth.sequence="<sequence>"' --set 'tasks.visibility_truth.labels.fitted="<run>"' --set 'tasks.visibility_truth.labels.sam3d_pose="<run>"'
+sam3dv results visibility_truth -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep
 ```
 
 ## Output

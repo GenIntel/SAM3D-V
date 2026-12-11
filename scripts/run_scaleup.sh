@@ -2,7 +2,7 @@
 #
 # Runs the rows of the consistency tables on one sequence, then measures it.
 # One after the other on one gpu: SAM3D per frame, the warm starts pose only, shape only and full
-# (the full warm start is Lift4D's single view prior), and SAM 4D (the sculpting task) on the per
+# (the full warm start is Lift4D's single view prior), and SAM 3D-V (the sculpting task) on the per
 # frame run. Then the consistency reporter measures this sequence into its cache. With --tables in
 # place of a sequence, the consistency reporter writes the final tables over every finished sequence.
 # Writes one log per step under logs/scaleup/<dataset>/<sequence>/ and the sequence's five run ids
@@ -47,8 +47,8 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONUNBUFFERED=1
 
 # catch the wrong conda env
-if ! command -v sam4d >/dev/null; then
-    echo "sam4d is not on PATH, activate the sam4d env first" >&2
+if ! command -v sam3dv >/dev/null; then
+    echo "sam3dv is not on PATH, activate the sam3dv env first" >&2
     exit 1
 fi
 
@@ -94,7 +94,7 @@ id_list() {
 # final tables over finished sequences
 if [ "$SEQUENCE" = "--tables" ]; then
     echo "$(ls "$OUT"/*.runs | wc -l) finished sequences"
-    OMP_NUM_THREADS=1 sam4d results consistency -c tasks/consistency "${DATA[@]}" \
+    OMP_NUM_THREADS=1 sam3dv results consistency -c tasks/consistency "${DATA[@]}" \
         --set "tasks.consistency.runs=$(id_list 2)" \
         --set "tasks.consistency.read_runs=$(id_list 3-6)" \
         --set tasks.consistency.figures=false --set tasks.consistency.mosaics=false
@@ -122,7 +122,7 @@ SC=tasks.sculpting
 CM=tasks.consistency
 
 # 1 SAM3D per frame
-step "$LOGS/1_sam3d.log" sam4d infer -c tasks/sam3d_per_frame "${DATA[@]}" "${FRAMES[@]}" \
+step "$LOGS/1_sam3d.log" sam3dv infer -c tasks/sam3d_per_frame "${DATA[@]}" "${FRAMES[@]}" \
     --set "$PF.sequence=\"$SEQUENCE\"" \
     --set $PF.save.splat=false --set $PF.save.pointmap_colors=false \
     --set $PF.save.latent_stage1=false --set $PF.save.latent_stage2=false
@@ -131,19 +131,19 @@ SAM3D=$(run_id "$LOGS/1_sam3d.log")
 # 2 to 4 warm starts
 WARM=("${DATA[@]}" "${FRAMES[@]}" --set "$WS.sequence=\"$SEQUENCE\"" --set $WS.save.mesh=true
       --set $WS.flip_fix=true)
-step "$LOGS/2_pose_only.log" sam4d infer -c tasks/warm_start "${WARM[@]}" \
+step "$LOGS/2_pose_only.log" sam3dv infer -c tasks/warm_start "${WARM[@]}" \
     --set $WS.mode=repaint --set "$WS.groups=[6drotation_normalized,translation,scale]"
 POSE=$(run_id "$LOGS/2_pose_only.log")
-step "$LOGS/3_shape_only.log" sam4d infer -c tasks/warm_start "${WARM[@]}" \
+step "$LOGS/3_shape_only.log" sam3dv infer -c tasks/warm_start "${WARM[@]}" \
     --set $WS.mode=repaint --set "$WS.groups=[shape]"
 SHAPE=$(run_id "$LOGS/3_shape_only.log")
-step "$LOGS/4_full.log" sam4d infer -c tasks/warm_start "${WARM[@]}" \
+step "$LOGS/4_full.log" sam3dv infer -c tasks/warm_start "${WARM[@]}" \
     --set $WS.mode=sdedit \
     --set "$WS.groups=[shape,6drotation_normalized,translation,scale,translation_scale]"
 FULL=$(run_id "$LOGS/4_full.log")
 
 # 5 sculpting on the per frame run
-step "$LOGS/5_ours.log" sam4d infer -c tasks/sculpting "${DATA[@]}" "${FRAMES[@]}" \
+step "$LOGS/5_ours.log" sam3dv infer -c tasks/sculpting "${DATA[@]}" "${FRAMES[@]}" \
     --set "$SC.sequence=\"$SEQUENCE\"" --set "$SC.raw_run=\"$SAM3D\"" \
     --set "$SC.seen.probe.heads=$HEADS"
 OURS=$(run_id "$LOGS/5_ours.log")
@@ -153,7 +153,7 @@ echo "$SEQUENCE $SAM3D $POSE $SHAPE $FULL $OURS" > "$OUT/$SEQUENCE.runs"
 
 # measure this sequence into the cache
 READ="[\"$POSE\",\"$SHAPE\",\"$FULL\",\"$OURS\"]"
-step "$LOGS/6_measure.log" env OMP_NUM_THREADS=1 sam4d results consistency -c tasks/consistency \
+step "$LOGS/6_measure.log" env OMP_NUM_THREADS=1 sam3dv results consistency -c tasks/consistency \
     "${DATA[@]}" --set "$CM.runs=[\"$SAM3D\"]" --set "$CM.read_runs=$READ" \
     --set $CM.figures=false --set $CM.mosaics=false --out-dir "$LOGS/report"
 echo "=== $(date -u +%H:%M:%S) done $SEQUENCE"

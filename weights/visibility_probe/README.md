@@ -1,6 +1,6 @@
 # Visibility probe weights
 
-The two heads SAM 4D reads visibility with, as used for every result of the paper. Both are the
+The two heads SAM 3D-V reads visibility with, as used for every result of the paper. Both are the
 transformer (`context`) head, trained on the pseudo labels of the Digital Twin Catalog.
 
 | File | Reads | Predicts |
@@ -12,13 +12,13 @@ Each file is a dictionary: the head's `state_dict`, its settings (`kind`, `head`
 `parent_width`), the places it reads (`groups`, as block, flow time, readout), the standardisation
 of its input (`mean`, `std`) and its calibration `temperature`.
 
-## Use with SAM 4D
+## Use with SAM 3D-V
 
 This folder is the default of `tasks.sculpting.seen.probe.heads` and of `HEADS` in
 `scripts/run_scaleup.sh`, so nothing has to be set:
 
 ```bash
-sam4d infer -c tasks/sculpting --set 'tasks.sculpting.sequence="<sequence>"' \
+sam3dv infer -c tasks/sculpting --set 'tasks.sculpting.sequence="<sequence>"' \
     --set 'tasks.sculpting.raw_run="<per frame run>"'
 ```
 

@@ -5,8 +5,8 @@
 # Writes the record and the run's files under <dataset.root_dir>/eval/lift4d/
 #
 # usage:
-#   sam4d infer -c tasks/lift4d
-#   sam4d results mv_sam3d -c tasks/mv_sam3d --set "tasks.mv_sam3d.report.baselines=[lift4d]"
+#   sam3dv infer -c tasks/lift4d
+#   sam3dv results mv_sam3d -c tasks/mv_sam3d --set "tasks.mv_sam3d.report.baselines=[lift4d]"
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
 
 defaults:

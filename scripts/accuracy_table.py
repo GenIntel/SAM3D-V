@@ -4,14 +4,14 @@ Three steps, run from the repository root after scripts/run_scaleup.sh finished 
 
     config   writes config/_table.yaml for the single object reporter from the .runs files of
              scripts/run_scaleup.sh and, optionally, lists of "<sequence> <run id>" lines naming
-             the baselines' runs. `sam4d results mv_sam3d -c _table` then measures one object
+             the baselines' runs. `sam3dv results mv_sam3d -c _table` then measures one object
              per video for every method, and every frame of SAM3D.
-    frames   measures every frame's object of the warm start and of SAM 4D, and every chunk of
+    frames   measures every frame's object of the warm start and of SAM 3D-V, and every chunk of
              Stream3D, of one video, each with its own fitted placement. One json per video.
     summary  mean and standard deviation over the frames of every online row.
 
     python scripts/accuracy_table.py config logs/scaleup/dtc [baseline run lists ...]
-    sam4d results mv_sam3d -c _table
+    sam3dv results mv_sam3d -c _table
     python scripts/accuracy_table.py frames logs/scaleup/dtc <video index> outputs/frames
     python scripts/accuracy_table.py summary outputs/frames \
         data/dtc_prep/eval/mv_sam3d/measure_cache_table
@@ -118,7 +118,7 @@ def frames(folder, index, out_dir):
         layout.eval_dir("warm_start") / warm_run / "sam3d" / sequence,
     )
     add(
-        "sam4d",
+        "sam3dv",
         ours_run,
         ours_frames,
         layout.eval_dir(rep.OURS) / ours_run / ours["method"] / sequence,

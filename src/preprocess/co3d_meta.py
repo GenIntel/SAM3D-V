@@ -5,7 +5,7 @@ Reads the two gzipped annotation archives a CO3D category ships and writes one m
 sequence, carrying the per frame cameras and the sequence health numbers. This is the source of
 truth every later stage reads, so it writes the plain sequence tree, not the processed one.
 
-    sam4d preprocess -c datasets/co3d -m meta -s train
+    sam3dv preprocess -c datasets/co3d -m meta -s train
 """
 
 import gzip

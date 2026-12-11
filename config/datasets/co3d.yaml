@@ -1,9 +1,9 @@
 # CO3D v2, ten categories, the best sequences of each fetched out of the full archives.
 #
 # usage:
-#   sam4d download -c datasets/co3d
-#   sam4d preprocess -c datasets/co3d -m meta
-#   sam4d preprocess -c datasets/co3d
+#   sam3dv download -c datasets/co3d
+#   sam3dv preprocess -c datasets/co3d -m meta
+#   sam3dv preprocess -c datasets/co3d
 
 dataset:
   # raw CO3D tree, written by the download verb and never modified after

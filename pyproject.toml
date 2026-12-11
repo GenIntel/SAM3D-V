@@ -3,14 +3,14 @@ requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sam4d"
+name = "sam3dv"
 version = "0.1.0"
 description = "Temporally coherent 3D reconstruction from video, built on SAM 3D Objects"
 readme = "README.md"
 license = { text = "CC-BY-4.0" }
 requires-python = ">=3.11"
 
-# torch and the cu121 pinned stack come from the sam4d conda env
+# torch and the cu121 pinned stack come from the sam3dv conda env
 dependencies = [
     "numpy>=1.20,<2",
     "PyYAML>=5.4",
@@ -22,13 +22,13 @@ dependencies = [
 vision = ["opencv-python>=4.5", "Pillow>=8.0"]
 report = ["matplotlib>=3.5", "pandas>=1.3"]
 index = ["msgpack>=1.0"]
-mesh = ["sam4d[vision]", "trimesh>=4.0"]
+mesh = ["sam3dv[vision]", "trimesh>=4.0"]
 
 [dependency-groups]
 dev = ["pytest>=7.0"]
 
 [project.scripts]
-sam4d = "cli:app"
+sam3dv = "cli:app"
 
 # src/ is the import root, modules import flatly
 [tool.setuptools]

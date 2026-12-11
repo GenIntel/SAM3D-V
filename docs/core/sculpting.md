@@ -106,8 +106,8 @@ accepted frame's mesh cut to sculpt and fill, the faces within one cell of the o
 
 The recorded per frame run must have saved voxels, pointmaps and meshes.
 
-    sam4d infer -c tasks/sculpting
-    sam4d results sculpting -c tasks/sculpting
+    sam3dv infer -c tasks/sculpting
+    sam3dv results sculpting -c tasks/sculpting
 
 ## Configuration
 

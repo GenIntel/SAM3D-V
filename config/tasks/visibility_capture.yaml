@@ -5,7 +5,7 @@
 # <dataset.root_dir>/eval/visibility_capture/
 #
 # usage:
-#   sam4d infer -c tasks/visibility_capture
+#   sam3dv infer -c tasks/visibility_capture
 
 defaults:
   - datasets/co3d

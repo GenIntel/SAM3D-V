@@ -27,7 +27,7 @@ Everything lands under <dataset.root_dir>/eval/lift4d/
     per_frame_reconstruction/<run_id>/lift4d/<sequence>/<frame>/
                                                   every frame's cells and mesh
 
-    sam4d infer -c tasks/lift4d
+    sam3dv infer -c tasks/lift4d
 """
 
 import json

@@ -26,7 +26,7 @@ def _ready():
 
 
 pytestmark = pytest.mark.skipif(
-    not _ready(), reason="CO3D not preprocessed on this machine, run sam4d preprocess"
+    not _ready(), reason="CO3D not preprocessed on this machine, run sam3dv preprocess"
 )
 
 

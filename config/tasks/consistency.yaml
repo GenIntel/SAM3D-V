@@ -4,7 +4,7 @@
 # Writes the tables, the per frame values and the figures under <dataset.root_dir>/eval/consistency/report/
 #
 # usage:
-#   sam4d results consistency -c tasks/consistency
+#   sam3dv results consistency -c tasks/consistency
 #   on CO3D the sculpting frames: --set dataset.frame_stride=4
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null
 #   pick runs: --set 'tasks.consistency.runs=[<per frame run>]' --set 'tasks.consistency.read_runs=[<run>, <run>]'

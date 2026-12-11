@@ -7,7 +7,7 @@ measured alone by lib/measurement.py. Settings, cache and report sit under the v
 Writes under <dataset.root_dir>/eval/v2m4/report/: mv_sam3d.md and mv_sam3d.csv, as the mv_sam3d
 reporter writes them.
 
-    sam4d results v2m4 -c tasks/v2m4
+    sam3dv results v2m4 -c tasks/v2m4
 """
 
 import json

@@ -9,7 +9,7 @@ on, the previous rotation is the flip fixed one.
     Lugmayr et al. 2022, RePaint, arXiv:2201.09865, https://arxiv.org/abs/2201.09865
     Meng et al. 2022, SDEdit, arXiv:2108.01073, https://arxiv.org/abs/2108.01073
 
-    sam4d infer -c tasks/warm_start
+    sam3dv infer -c tasks/warm_start
 """
 
 import torch

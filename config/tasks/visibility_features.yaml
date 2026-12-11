@@ -5,7 +5,7 @@
 # <dataset.root_dir>/eval/visibility_features/
 #
 # usage:
-#   sam4d infer -c tasks/visibility_features
+#   sam3dv infer -c tasks/visibility_features
 
 defaults:
   - datasets/co3d

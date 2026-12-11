@@ -18,7 +18,7 @@ empty; its mesh is the last accepted frame's mesh cut to the object.
     Meng et al. 2022, SDEdit, arXiv:2108.01073, https://arxiv.org/abs/2108.01073
     Aytekin et al. 2026, Grasp in Gaussians, arXiv:2604.12929, https://arxiv.org/abs/2604.12929
 
-    sam4d infer -c tasks/sculpting
+    sam3dv infer -c tasks/sculpting
 """
 
 import numpy as np

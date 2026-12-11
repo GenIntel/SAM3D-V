@@ -5,7 +5,7 @@
 # Writes the record and the run's files under <dataset.root_dir>/eval/stream3d/
 #
 # usage:
-#   sam4d infer -c tasks/stream3d --set tasks.stream3d.sequence=<sequence>
+#   sam3dv infer -c tasks/stream3d --set tasks.stream3d.sequence=<sequence>
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
 
 defaults:
@@ -51,7 +51,7 @@ tasks:
     da3_code: submodules/Depth-Anything-3
     da3_deps: external/da3_deps # DA3's packages
     da3_model: depth-anything/DA3NESTED-GIANT-LARGE-1.1 # DA3-Streaming's weights
-    # sam4d results stream3d_consistency, every chunk's object on the consistency measures
+    # sam3dv results stream3d_consistency, every chunk's object on the consistency measures
     consistency:
       runs: null # Stream3D run ids to measure, the latest of each sequence when null
       raw_runs: [] # per frame run ids of the measured videos, SAM3D's frames and pointmaps

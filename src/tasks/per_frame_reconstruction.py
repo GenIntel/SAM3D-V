@@ -14,7 +14,7 @@ Everything lands under <dataset.root_dir>/eval/per_frame_reconstruction/
     <run_id>/<method>/attention_stage1_weights.npz   the stage 1 block projections
     <run_id>/<method>/attention_stage2_weights.npz   the stage 2 block projections
 
-    sam4d infer -c tasks/sam3d_per_frame
+    sam3dv infer -c tasks/sam3d_per_frame
 """
 
 import socket

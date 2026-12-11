@@ -9,7 +9,7 @@ pure hidden tokens of the test sequences. Controls: a probe on the token's grid 
 own pose ray cast as a score of the fitted labels. Writes the record under eval and one heatmap per
 label variant under out_dir.
 
-    sam4d infer -c tasks/visibility_probe
+    sam3dv infer -c tasks/visibility_probe
 """
 
 import json

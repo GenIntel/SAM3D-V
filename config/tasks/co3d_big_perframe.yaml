@@ -4,7 +4,7 @@
 # per frame bytes. Attention is off.
 #
 # usage:
-#   sam4d infer -c tasks/co3d_big_perframe --set dataset.categories=[car,chair]
+#   sam3dv infer -c tasks/co3d_big_perframe --set dataset.categories=[car,chair]
 defaults:
   - tasks/sam3d_per_frame
   - datasets/co3d_big_set

@@ -6,7 +6,7 @@
 # logits under <out_dir>/<run_id>/
 #
 # usage:
-#   sam4d infer -c tasks/visibility_dense
+#   sam3dv infer -c tasks/visibility_dense
 
 defaults:
   - datasets/co3d

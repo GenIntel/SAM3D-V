@@ -7,16 +7,16 @@
 ├── config/                    # configs compose through a defaults list
 │   ├── datasets/              # where the data is, how each preprocessing stage runs
 │   ├── methods/sam3d.yaml     # every SAM 3D key, reachable without the submodule
-│   └── tasks/                 # what sam4d infer and sam4d results run, one yaml per task
+│   └── tasks/                 # what sam3dv infer and sam3dv results run, one yaml per task
 ├── src/
-│   ├── cli.py                 # the only CLI aware module, console script sam4d
+│   ├── cli.py                 # the only CLI aware module, console script sam3dv
 │   ├── declarations.py        # the modality declaration, read before any plugin
 │   ├── core/                  # contracts and registries
 │   ├── lib/                   # pure helpers: geometry, flip detection, metrics, probe heads
 │   ├── dataset/               # the dataset shapes
 │   ├── preprocess/            # one stage per modality, for CO3D, DTC and own videos
 │   ├── methods/sam3d.py       # the SAM 3D wrapper with warm start, token hold and captures
-│   ├── tasks/                 # per frame SAM 3D, labels, probe, warm start, SAM 4D, baselines
+│   ├── tasks/                 # per frame SAM 3D, labels, probe, warm start, SAM 3D-V, baselines
 │   └── reporters/             # consistency and accuracy tables
 ├── scripts/                   # launchers and table scripts
 ├── tools/                     # standalone tools run in another method's env

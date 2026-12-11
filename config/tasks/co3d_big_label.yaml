@@ -5,7 +5,7 @@
 # the chain reads.
 #
 # usage:
-#   sam4d infer -c tasks/co3d_big_label --set 'tasks.visibility_labeling.run="<per frame run>"' --set 'tasks.visibility_labeling.sequence="<sequence>"'
+#   sam3dv infer -c tasks/co3d_big_label --set 'tasks.visibility_labeling.run="<per frame run>"' --set 'tasks.visibility_labeling.sequence="<sequence>"'
 defaults:
   - tasks/visibility_labeling
   - datasets/co3d_big_set

@@ -4,10 +4,10 @@
 # Writes the record and the run's files under <dataset.root_dir>/eval/mv_sam3d/
 #
 # usage:
-#   sam4d infer -c tasks/mv_sam3d
+#   sam3dv infer -c tasks/mv_sam3d
 #   every frame: --set tasks.mv_sam3d.views=null
 #   SAM3D's best frames: --set tasks.mv_sam3d.selection=best --set tasks.mv_sam3d.scores=<eval>/mv_sam3d/measure_cache/<per frame run>.<sequence>.sam3d_alone.json
-#   sam4d results mv_sam3d -c tasks/mv_sam3d
+#   sam3dv results mv_sam3d -c tasks/mv_sam3d
 #   on CO3D the sculpting frames: --set dataset.frame_stride=4
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
 
@@ -32,7 +32,7 @@ tasks:
     da3_env: da3 # conda env Depth Anything 3 runs in
     da3_model: depth-anything/DA3NESTED-GIANT-LARGE # Depth Anything 3 weights, MV-SAM3D's model
     weight_source: mixed # stage 2 fusion weights: entropy and visibility, as the paper's results
-    # sam4d results mv_sam3d, every object measured alone as lib/measurement.py measures
+    # sam3dv results mv_sam3d, every object measured alone as lib/measurement.py measures
     report:
       runs: null # MV-SAM3D run ids to report, every run when null, the latest per variant kept
       baselines: null # other tasks whose objects are reported beside, e.g. [reconviagen]

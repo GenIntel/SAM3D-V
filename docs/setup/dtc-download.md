@@ -44,12 +44,12 @@ already on disk is not fetched again, so a stopped download resumes.
 ## Preprocessing
 
 ```bash
-sam4d preprocess -c datasets/dtc -m meta
-sam4d preprocess -c datasets/dtc -m rgb
-sam4d preprocess -c datasets/dtc -m mask
-sam4d preprocess -c datasets/dtc -m point_cloud
-sam4d preprocess -c datasets/dtc -m depth
-sam4d data validate -c datasets/dtc
+sam3dv preprocess -c datasets/dtc -m meta
+sam3dv preprocess -c datasets/dtc -m rgb
+sam3dv preprocess -c datasets/dtc -m mask
+sam3dv preprocess -c datasets/dtc -m point_cloud
+sam3dv preprocess -c datasets/dtc -m depth
+sam3dv data validate -c datasets/dtc
 ```
 
 `meta` writes one sequence per camera ring of every capture, `<capture>_ring<k>`, ring 0 the

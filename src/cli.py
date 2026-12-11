@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from core.discovery import load_all_registries
 from core.errors import FrameworkError
 
-app = typer.Typer(name="sam4d", help="dataset preprocessing, tasks, training and reporting")
+app = typer.Typer(name="sam3dv", help="dataset preprocessing, tasks, training and reporting")
 
 # Populate every registry via import side effects before dispatch. Tolerant by
 # design: a project without visualizers yet still gets a working CLI.
@@ -47,12 +47,12 @@ def _config_dir() -> Path:
 
     The repo-relative guess holds for a checkout and for an editable install
     (``uv pip install -e .``); a non-editable install puts this module in
-    site-packages, where it does not — so ``SAM4D_CONFIG_DIR`` and the CWD
+    site-packages, where it does not — so ``SAM3DV_CONFIG_DIR`` and the CWD
     fallback are the ones that matter there.
     """
     import os
 
-    env = os.environ.get("SAM4D_CONFIG_DIR")
+    env = os.environ.get("SAM3DV_CONFIG_DIR")
     candidates = [Path(env)] if env else []
     candidates += [Path(__file__).resolve().parents[1] / "config", Path.cwd() / "config"]
     for c in candidates:
@@ -83,7 +83,7 @@ def _load_cfg(config: str, overrides: list[str] | None, config_dir: str | None =
 CONFIG_DIR_OPT = typer.Option(
     None,
     "--config-dir",
-    help="Directory holding the config tree (default: $SAM4D_CONFIG_DIR, else <repo>/config)",
+    help="Directory holding the config tree (default: $SAM3DV_CONFIG_DIR, else <repo>/config)",
 )
 
 

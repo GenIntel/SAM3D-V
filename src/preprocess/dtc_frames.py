@@ -7,7 +7,7 @@ object pose: the mask is every pixel whose ray hits it, the depth its camera z i
 zero elsewhere.
 The point cloud is sampled over the whole mesh surface, so it also covers what no camera sees.
 
-    sam4d preprocess -c datasets/dtc -m rgb,mask,depth,point_cloud
+    sam3dv preprocess -c datasets/dtc -m rgb,mask,depth,point_cloud
 """
 
 import os

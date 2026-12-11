@@ -12,7 +12,7 @@ Reads a visibility features run and, per stage, scores one of four modes on a se
 Every mode also scores the controls: grid position, the own pose ray cast, and an MLP on position
 and SAM3D's own pose. Writes the record under eval and the maps under out_dir.
 
-    sam4d infer -c tasks/visibility_selection
+    sam3dv infer -c tasks/visibility_selection
 """
 
 import json

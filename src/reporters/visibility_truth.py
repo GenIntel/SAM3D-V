@@ -7,7 +7,7 @@ The rows named all pool every sequence's newest run.
 Writes visibility_truth.csv and visibility_truth.md under
 <dataset.root_dir>/eval/visibility_truth/report/
 
-    sam4d results visibility_truth -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep
+    sam3dv results visibility_truth -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep
 """
 
 import csv

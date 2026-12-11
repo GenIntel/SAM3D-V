@@ -42,12 +42,12 @@ the paths set in each config (`code`, `env`).
 ## Usage
 
 ```
-sam4d infer -c tasks/<task> --set tasks.<task>.sequence=<sequence>
-sam4d results mv_sam3d -c tasks/mv_sam3d
-sam4d results mv_sam3d -c tasks/mv_sam3d --set "tasks.mv_sam3d.report.baselines=[lift4d,reconviagen]"
-sam4d results v2m4 -c tasks/v2m4
-sam4d results stream3d -c tasks/mv_sam3d
-sam4d results stream3d_consistency -c tasks/stream3d --set 'tasks.stream3d.consistency.raw_runs=[<run>]' --set 'tasks.stream3d.consistency.ours_runs=[<run>]'
+sam3dv infer -c tasks/<task> --set tasks.<task>.sequence=<sequence>
+sam3dv results mv_sam3d -c tasks/mv_sam3d
+sam3dv results mv_sam3d -c tasks/mv_sam3d --set "tasks.mv_sam3d.report.baselines=[lift4d,reconviagen]"
+sam3dv results v2m4 -c tasks/v2m4
+sam3dv results stream3d -c tasks/mv_sam3d
+sam3dv results stream3d_consistency -c tasks/stream3d --set 'tasks.stream3d.consistency.raw_runs=[<run>]' --set 'tasks.stream3d.consistency.ours_runs=[<run>]'
 ```
 
 On DTC every task takes the overrides in its config header. On CO3D the measured frames are the

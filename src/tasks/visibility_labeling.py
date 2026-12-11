@@ -6,7 +6,7 @@ and an ICP kept when it raises the soft VSD, labels the cells and tokens as seen
 unknown, flags the frames that fail the sequence's VSD gate, and writes the labels and the record
 under eval, a figure per frame under outputs.
 
-    sam4d infer -c tasks/visibility_labeling
+    sam3dv infer -c tasks/visibility_labeling
 """
 
 import json

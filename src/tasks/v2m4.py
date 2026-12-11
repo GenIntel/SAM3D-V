@@ -24,7 +24,7 @@ Everything lands under <dataset.root_dir>/eval/v2m4/
     per_frame_reconstruction/<run_id>/v2m4/<sequence>/<frame>/
                                                 every frame's cells and mesh
 
-    sam4d infer -c tasks/v2m4
+    sam3dv infer -c tasks/v2m4
 """
 
 import io

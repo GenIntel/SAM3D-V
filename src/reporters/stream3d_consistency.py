@@ -21,7 +21,7 @@ Writes under the out dir: stream3d_consistency.md (the tables over every video w
 every output), stream3d_consistency.csv (per video and row), and per video <category>/ with
 frames.csv (every chunk's series per row, with its flip kind) and chunks.csv (each chunk's frames).
 
-    sam4d results stream3d_consistency -c tasks/stream3d \
+    sam3dv results stream3d_consistency -c tasks/stream3d \
         --set 'tasks.stream3d.consistency.raw_runs=[<run>]' \
         --set 'tasks.stream3d.consistency.ours_runs=[<run>]'
 """

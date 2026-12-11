@@ -34,7 +34,7 @@ the world, texture between frames and against the photos.
 
 ## Usage
 
-    sam4d results sculpting -c tasks/sculpting
+    sam3dv results sculpting -c tasks/sculpting
 
 On DTC add the overrides in the usage line of `config/tasks/sculpting.yaml`. Pick runs with
 `--set 'tasks.sculpting.report.runs=[<run>, <run>]'`.

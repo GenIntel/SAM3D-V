@@ -4,7 +4,7 @@
 # Writes the record and any enabled files under <dataset.root_dir>/eval/per_frame_reconstruction/
 #
 # usage:
-#   sam4d infer -c tasks/sam3d_per_frame
+#   sam3dv infer -c tasks/sam3d_per_frame
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
 
 defaults:

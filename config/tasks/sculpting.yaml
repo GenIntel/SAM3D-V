@@ -6,8 +6,8 @@
 # cells and final mesh under the sequence folder's object/, the report under eval/sculpting/report/
 #
 # usage:
-#   sam4d infer -c tasks/sculpting
-#   sam4d results sculpting -c tasks/sculpting
+#   sam3dv infer -c tasks/sculpting
+#   sam3dv results sculpting -c tasks/sculpting
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1 --set tasks.sculpting.seen.noise.frame_stride=1 --set tasks.sculpting.seen.probe.heads=data/dtc_prep/visibility_heads/use
 
 defaults:

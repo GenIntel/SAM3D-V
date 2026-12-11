@@ -4,8 +4,8 @@ Video stages.
 Reads the videos tools/mask_video.py split and masked, one sequence per video and masked object,
 and links their frames and masks into the payload trees. A video has no cameras and no depth.
 
-    sam4d preprocess -c datasets/videos -m meta
-    sam4d preprocess -c datasets/videos
+    sam3dv preprocess -c datasets/videos -m meta
+    sam3dv preprocess -c datasets/videos
 """
 
 import os

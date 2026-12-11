@@ -9,14 +9,14 @@ git clone --depth 1 https://github.com/facebookresearch/co3d.git co3d
 Then download through the config, `config/datasets/co3d.yaml`:
 
 ```bash
-sam4d download -c datasets/co3d                            # download data based on config
-sam4d download -c datasets/co3d --set dataset.categories=[hydrant]  # override any key
-sam4d download -c datasets/co3d --list                     # list available categories
-sam4d download -c datasets/co3d --dry-run                  # print what would be fetched, without fetching
+sam3dv download -c datasets/co3d                            # download data based on config
+sam3dv download -c datasets/co3d --set dataset.categories=[hydrant]  # override any key
+sam3dv download -c datasets/co3d --list                     # list available categories
+sam3dv download -c datasets/co3d --dry-run                  # print what would be fetched, without fetching
 ```
 
 Preprocessing turns this into the root everything else reads,
-see [sam4d-install.md](./sam4d-install.md).
+see [sam3dv-install.md](./sam3dv-install.md).
 
 ## Two download modes
 

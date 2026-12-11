@@ -16,7 +16,7 @@ The visibility selection trains probes that read every block, flow time and read
 - `config/tasks/visibility_features.yaml`: `captures` the capture runs, `dims` the projection size, `readouts` the readouts written (state alone skips rebuilding the image tokens), `out_dir` where the arrays go.
 
 ```
-sam4d infer -c tasks/visibility_features --set 'tasks.visibility_features.captures=[<run>, <run>]'
+sam3dv infer -c tasks/visibility_features --set 'tasks.visibility_features.captures=[<run>, <run>]'
 ```
 
 ## Output

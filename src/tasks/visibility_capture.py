@@ -9,7 +9,7 @@ SAM3D's normal sampling again on the frame with the recorded seed and keeps the 
 sampling steps, checking the cells it regenerates against the recorded run. Writes one file per
 frame under out_dir, the record under eval.
 
-    sam4d infer -c tasks/visibility_capture
+    sam3dv infer -c tasks/visibility_capture
 """
 
 import json

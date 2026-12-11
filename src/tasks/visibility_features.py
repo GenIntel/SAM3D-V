@@ -7,7 +7,7 @@ frame's image tokens once per stage, and writes per stage one half precision arr
 shaped places by tokens by numbers, beside a table of the tokens and one of the frames. The state
 and the read are projected exactly as in the visibility probe, so both see the same numbers.
 
-    sam4d infer -c tasks/visibility_features
+    sam3dv infer -c tasks/visibility_features
 """
 
 import json

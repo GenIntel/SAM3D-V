@@ -8,7 +8,7 @@ each run saved.
 
 Writes warm_start.csv and warm_start.md under <dataset.root_dir>/eval/warm_start/report/
 
-    sam4d results warm_start -c tasks/warm_start
+    sam3dv results warm_start -c tasks/warm_start
 """
 
 import csv

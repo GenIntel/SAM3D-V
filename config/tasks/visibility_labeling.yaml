@@ -6,7 +6,7 @@
 # frame under outputs/visibility_labeling/<run_id>/<category>/<sequence>/
 #
 # usage:
-#   sam4d infer -c tasks/visibility_labeling
+#   sam3dv infer -c tasks/visibility_labeling
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1 --set tasks.visibility_labeling.noise.frame_stride=1
 
 defaults:

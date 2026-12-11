@@ -1,6 +1,6 @@
-# SAM4D Installation
+# SAM 3D-V Installation
 
-Installation/Setup instructions for the SAM4D project. 
+Installation/Setup instructions for the SAM 3D-V project. 
 
 ## 1. Environment
 Pull submodule, see section 1 and 2 in [sam3d-install.md](./sam3d-install.md)
@@ -8,8 +8,8 @@ Pull submodule, see section 1 and 2 in [sam3d-install.md](./sam3d-install.md)
 Create conda environment
 
 ```bash
-conda env create -f submodules/sam-3d-objects/environments/default.yml -n sam4d
-conda activate sam4d
+conda env create -f submodules/sam-3d-objects/environments/default.yml -n sam3dv
+conda activate sam3dv
 pip install -e ".[mesh,report]"
 ```
 
@@ -32,8 +32,8 @@ pip install --no-deps -e submodules/Depth-Anything-3
 Check the install:
 
 ```bash
-sam4d doctor            # every plugin module reports ok
-sam4d list-modalities   # rgb, mask, depth, point_cloud
+sam3dv doctor            # every plugin module reports ok
+sam3dv list-modalities   # rgb, mask, depth, point_cloud
 pytest
 ```
 
@@ -43,9 +43,9 @@ Download the raw dataset, see [co3d-download.md](./co3d-download.md), then build
 preprocessed root everything else reads from:
 
 ```bash
-sam4d preprocess -c datasets/co3d -m meta -s train -s test
-sam4d preprocess -c datasets/co3d -s train -s test
-sam4d data validate -c datasets/co3d
+sam3dv preprocess -c datasets/co3d -m meta -s train -s test
+sam3dv preprocess -c datasets/co3d -s train -s test
+sam3dv data validate -c datasets/co3d
 ```
 
 The stages are idempotent, so a second run does nothing and an interrupted one resumes.

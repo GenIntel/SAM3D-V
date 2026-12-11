@@ -10,8 +10,8 @@
 # own. Depth is converted either way.
 #
 # usage:
-#   sam4d preprocess -c datasets/co3d_big -m meta
-#   sam4d preprocess -c datasets/co3d_big_set --category car --category chair
+#   sam3dv preprocess -c datasets/co3d_big -m meta
+#   sam3dv preprocess -c datasets/co3d_big_set --category car --category chair
 defaults:
   - datasets/co3d
   - _self_

@@ -15,7 +15,7 @@ holds more than the object), sculpting.csv (per object and row), shape.png, scul
 texture.png (every object's figure of that kind), and per object <category>/ with its own tables,
 frames.csv and four figures.
 
-    sam4d results sculpting -c tasks/sculpting
+    sam3dv results sculpting -c tasks/sculpting
 """
 
 import json

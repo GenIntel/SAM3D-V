@@ -5,8 +5,8 @@
 # Writes the record and the run's files under <dataset.root_dir>/eval/v2m4/
 #
 # usage:
-#   sam4d infer -c tasks/v2m4
-#   sam4d results v2m4 -c tasks/v2m4
+#   sam3dv infer -c tasks/v2m4
+#   sam3dv results v2m4 -c tasks/v2m4
 #   on DTC add: --set dataset.root_dir=data/dtc_prep --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test --set dataset.frame_stride=1
 
 defaults:
@@ -32,7 +32,7 @@ tasks:
     surface_samples: 2000000 # points sampled on the surface, the cells they fall in kept
     colour_edge: 0.004 # mean edge the mesh is subdivided to before its texture is sampled
     colour_levels: 3 # most subdivision levels
-    # sam4d results v2m4, the object measured as the mv_sam3d reporter measures it
+    # sam3dv results v2m4, the object measured as the mv_sam3d reporter measures it
     report:
       runs: null # V2M4 run ids to report, every run when null
       ours: null # sculpting run ids giving our final object, the latest of the sequence when null

@@ -4,7 +4,7 @@ our final object, reading the stream3d records and the MV-SAM3D report settings.
 
 Writes under <dataset.root_dir>/eval/stream3d/report/: mv_sam3d.md and mv_sam3d.csv.
 
-    sam4d results stream3d -c tasks/mv_sam3d
+    sam3dv results stream3d -c tasks/mv_sam3d
 """
 
 from core.base_results import RESULTS

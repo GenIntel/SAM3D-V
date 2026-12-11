@@ -5,7 +5,7 @@ Fills the payload trees from the raw CO3D files listed in the sequence metadata.
 are taken across untouched, depth is converted to a metric array with the CO3D scale applied and
 the invalid pixels zeroed.
 
-    sam4d preprocess -c datasets/co3d -m rgb,mask,depth -s train
+    sam3dv preprocess -c datasets/co3d -m rgb,mask,depth -s train
 """
 
 import os

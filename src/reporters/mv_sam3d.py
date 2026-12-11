@@ -15,7 +15,7 @@ Writes under <dataset.root_dir>/eval/mv_sam3d/report/: mv_sam3d.md (one table pe
 frames of each MV-SAM3D run, and the mean over the videos) and mv_sam3d.csv (every reported
 object's values on every region).
 
-    sam4d results mv_sam3d -c tasks/mv_sam3d
+    sam3dv results mv_sam3d -c tasks/mv_sam3d
 """
 
 import contextlib

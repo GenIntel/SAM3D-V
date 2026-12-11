@@ -8,7 +8,7 @@ tokens, and for stage 2 the transformer with every cell given its parent stage 1
 and score. Scores every head and the controls on the test sequences over the natural mix of
 tokens, with paired bootstrap differences. Writes the record under eval and a figure under out_dir.
 
-    sam4d infer -c tasks/visibility_dense
+    sam3dv infer -c tasks/visibility_dense
 """
 
 import json

@@ -17,7 +17,7 @@ Everything lands under <dataset.root_dir>/eval/mv_sam3d/
     <run_id>/<sequence>/visualization/         MV-SAM3D's own outputs
     <run_id>/<sequence>/object/                the object's cells and mesh, as a per frame frame
 
-    sam4d infer -c tasks/mv_sam3d
+    sam3dv infer -c tasks/mv_sam3d
 """
 
 import json

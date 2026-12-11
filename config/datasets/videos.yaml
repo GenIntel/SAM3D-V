@@ -2,8 +2,8 @@
 # No cameras and no depth.
 #
 # usage:
-#   sam4d preprocess -c datasets/videos -m meta
-#   sam4d preprocess -c datasets/videos
+#   sam3dv preprocess -c datasets/videos -m meta
+#   sam3dv preprocess -c datasets/videos
 
 dataset:
   # the masking tool's output, rgb/, mask/ and meta/ per video

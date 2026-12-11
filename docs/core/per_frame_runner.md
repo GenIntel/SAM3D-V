@@ -17,7 +17,7 @@ between two frames comes from the model only.
 
 ## Usage
 
-`sam4d infer -c tasks/sam3d_per_frame`
+`sam3dv infer -c tasks/sam3d_per_frame`
 
 ## Configuration
 

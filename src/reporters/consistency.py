@@ -21,7 +21,7 @@ sculpt.png, pose.png and texture.png (every object's figure of that kind under a
 to read it), and per object <category>/ with consistency.md (its tables), frames.csv and its four
 figures.
 
-    sam4d results consistency -c tasks/consistency
+    sam3dv results consistency -c tasks/consistency
 """
 
 import json

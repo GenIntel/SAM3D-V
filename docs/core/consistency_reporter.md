@@ -98,7 +98,7 @@ the sculpt and the fill.
 
 ## Usage
 
-    sam4d results consistency -c tasks/consistency
+    sam3dv results consistency -c tasks/consistency
 
 On CO3D the frames of the sculpting runs are `--set dataset.frame_stride=4`; on DTC add the
 overrides in the usage line of the config. Pick runs with

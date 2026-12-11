@@ -17,7 +17,7 @@ Everything lands under <dataset.root_dir>/eval/stream3d/
     <run_id>/<sequence>/chunks/<chunk>/        every chunk's object, as a per frame frame
     <run_id>/<sequence>/object/                the last chunk's object, as a per frame frame
 
-    sam4d infer -c tasks/stream3d
+    sam3dv infer -c tasks/stream3d
 """
 
 import json

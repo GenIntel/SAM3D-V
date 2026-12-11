@@ -8,7 +8,7 @@ off the surface without a true label. Tokens follow the labeling's token rule. E
 of the sequence is scored per cell and per token, and its pose compared with the placement.
 Writes the true labels and the record, with the sequence's table, under eval.
 
-    sam4d infer -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep \
+    sam3dv infer -c tasks/visibility_truth --set dataset.root_dir=data/dtc_prep \
         --set dataset.raw_dir=data/dtc --set dataset.categories=null --set inference.subset=test \
         --set 'tasks.visibility_truth.run="<run>"' --set 'tasks.visibility_truth.sequence="<seq>"' \
         --set 'tasks.visibility_truth.labels.fitted="<run>"' \
